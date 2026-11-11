@@ -1,0 +1,189 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { LoadingSplashScreen } from './components/LoadingSplashScreen';
+import { Header } from './components/Header';
+import { Footer } from './components/Footer';
+
+import { HomePage } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { DownloadsPage } from './pages/DownloadsPage';
+import { CareersPage } from './pages/CareersPage';
+import { NewsPage } from './pages/NewsPage';
+import { ContactPage } from './pages/ContactPage';
+import { SavingsPage } from './pages/SavingsPage';
+import { WelfareFundPage } from './pages/WelfareFundPage';
+import { DigitalServicesPage } from './pages/DigitalServicesPage';
+import { SharesInvestmentsPage } from './pages/SharesInvestmentsPage';
+import { ProductDetailPage } from './pages/ProductDetailPage';
+import { MemberPortalPage } from './pages/MemberPortalPage';
+import { BecomeAMemberPage } from './pages/BecomeAMemberPage';
+import { MembershipApplicationPage } from './pages/MembershipApplicationPage';
+import { ApplyLoanPage } from './pages/ApplyLoanPage';
+import { SupportEnquiriesPage } from './pages/SupportEnquiriesPage';
+import { LoanApplicationModal } from './components/LoanApplicationModal';
+import { MemberApplicationModal } from './components/MemberApplicationModal';
+import { StaffAdminPortalPage } from './pages/StaffAdminPortalPage';
+
+export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    if (typeof window !== 'undefined' && window.location.pathname) {
+      return window.location.pathname;
+    }
+    return '/';
+  });
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMemberModalOpen, setIsMemberModalOpen] = useState<boolean>(false);
+  const [isLoanModalOpen, setIsLoanModalOpen] = useState<boolean>(false);
+
+  const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Initial load splash screen
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Listen for browser back / forward button changes
+  useEffect(() => {
+    const handlePopState = () => {
+      const targetPath = (typeof window !== 'undefined' && window.location.pathname) || '/';
+      setCurrentPath(targetPath);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Cleanup active transition timer on unmount
+  useEffect(() => {
+    return () => {
+      if (transitionTimeoutRef.current) {
+        clearTimeout(transitionTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleNavigate = (path: string) => {
+    if (path === currentPath) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setCurrentPath(path);
+    if (typeof window !== 'undefined' && window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const renderPageContent = () => {
+    const cleanPath = (currentPath || '/').toLowerCase().replace(/\/$/, '') || '/';
+
+    switch (cleanPath) {
+      case '/':
+        return (
+          <HomePage
+            onNavigate={handleNavigate}
+            onOpenApplyLoan={() => setIsLoanModalOpen(true)}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+          />
+        );
+      case '/about':
+        return (
+          <AboutPage
+            onNavigate={handleNavigate}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+          />
+        );
+      case '/downloads':
+        return <DownloadsPage onNavigate={handleNavigate} />;
+      case '/careers':
+        return <CareersPage />;
+      case '/news':
+        return <NewsPage onNavigate={handleNavigate} />;
+      case '/contact':
+        return <ContactPage onNavigate={handleNavigate} />;
+      case '/savings':
+        return <SavingsPage />;
+      case '/welfare':
+      case '/welfare-fund':
+      case '/funeral-cover':
+        return <WelfareFundPage />;
+      case '/digital-services':
+        return <DigitalServicesPage />;
+      case '/shares':
+      case '/shares-investments':
+      case '/shares-and-investments':
+      case '/investments':
+      case '/membership':
+        return <SharesInvestmentsPage />;
+      case '/product':
+      case '/product-detail':
+      case '/education-savings':
+        return <ProductDetailPage />;
+      case '/portal':
+      case '/member-portal':
+      case '/login':
+        return <MemberPortalPage />;
+      case '/become-a-member':
+        return (
+          <BecomeAMemberPage
+            onNavigate={handleNavigate}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+          />
+        );
+      case '/become-a-member/ordinary':
+      case '/become-a-member/youth':
+      case '/membership-application':
+        return <MembershipApplicationPage />;
+      case '/apply-loan':
+      case '/apply-for-a-loan':
+        return <ApplyLoanPage onNavigate={handleNavigate} />;
+      case '/support':
+      case '/support-enquiries':
+      case '/support-and-enquiries':
+        return <SupportEnquiriesPage />;
+      case '/staff':
+      case '/staff-admin':
+      case '/admin':
+        return <StaffAdminPortalPage />;
+      default:
+        // Gracefully fallback to HomePage for any unspecified or root path
+        return (
+          <HomePage
+            onNavigate={handleNavigate}
+            onOpenApplyLoan={() => setIsLoanModalOpen(true)}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased relative">
+      {/* Loading Splash Screen */}
+      <LoadingSplashScreen isVisible={isLoading} />
+
+      {/* Header with Navigation Callbacks */}
+      <Header currentPath={currentPath} onNavigate={handleNavigate} />
+
+      {/* Main Content Router */}
+      <main className="flex-1 w-full">
+        {renderPageContent()}
+      </main>
+
+      {/* Footer */}
+      <Footer onNavigate={handleNavigate} />
+
+      {/* Interactive Application Modals */}
+      <MemberApplicationModal
+        isOpen={isMemberModalOpen}
+        onClose={() => setIsMemberModalOpen(false)}
+      />
+
+      <LoanApplicationModal
+        isOpen={isLoanModalOpen}
+        onClose={() => setIsLoanModalOpen(false)}
+      />
+    </div>
+  );
+}
