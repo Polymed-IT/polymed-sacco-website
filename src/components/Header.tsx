@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PolymedLogo } from './PolymedLogo';
-import { Menu, X, Phone, Mail, Clock, ShieldCheck } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { NavItem } from '../types';
 
 interface HeaderProps {
@@ -91,35 +91,6 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white transition-all duration-300">
-      {/* Top Contact Bar */}
-      <div className={`hidden md:block bg-[#0f172a] text-slate-300 text-xs py-2 transition-all duration-300 ${isScrolled ? 'h-0 py-0 opacity-0 overflow-hidden' : 'opacity-100'}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Left Contact Info */}
-          <div className="flex items-center space-x-6">
-            <a href="tel:+2651820100" className="flex items-center gap-1.5 hover:text-white transition-colors">
-              <Phone className="w-3.5 h-3.5 text-blue-400" />
-              <span>+265 (0) 1 820 100</span>
-            </a>
-            <a href="mailto:info@polymedsacco.mw" className="flex items-center gap-1.5 hover:text-white transition-colors">
-              <Mail className="w-3.5 h-3.5 text-blue-400" />
-              <span>info@polymedsacco.mw</span>
-            </a>
-            <div className="flex items-center gap-1.5 text-slate-400">
-              <Clock className="w-3.5 h-3.5 text-blue-400" />
-              <span>Mon - Fri: 7:30 AM - 4:30 PM</span>
-            </div>
-          </div>
-
-          {/* Right Member Assurance Tag */}
-          <div className="flex items-center space-x-4">
-            <span className="inline-flex items-center gap-1.5 text-blue-300 font-medium">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Regulated SACCO Cooperative</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* Main Navigation Bar */}
       <div
         className={`w-full bg-white border-b border-slate-100 transition-all duration-300 ${

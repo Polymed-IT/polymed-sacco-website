@@ -33,7 +33,7 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
   },
   {
     id: 'bod-002',
-    fullName: 'Sylvia Chisama',
+    fullName: 'Sylvia Chiroma',
     position: 'Vice Chairperson',
     photo: '/images/vice-chairperson.png',
     displayOrder: 2,
@@ -43,7 +43,7 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
   },
   {
     id: 'bod-003',
-    fullName: 'Henry Chiphaka',
+    fullName: 'Henry Chitsulo',
     position: 'Treasurer',
     photo: '/images/treasurer.png',
     displayOrder: 3,
@@ -54,7 +54,7 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
   {
     id: 'bod-004',
     fullName: 'Memory Banda',
-    position: 'Board Member',
+    position: 'Secretary',
     photo: '/images/board-member-1.png',
     displayOrder: 4,
     status: 'Published',
@@ -63,7 +63,7 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
   },
   {
     id: 'bod-005',
-    fullName: 'Lindiwe Tilika',
+    fullName: 'Linduwe Tilika',
     position: 'Board Member',
     photo: '/images/board-member-2.png',
     displayOrder: 5,
@@ -73,7 +73,7 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
   },
   {
     id: 'bod-006',
-    fullName: 'Gloria Chisakasa',
+    fullName: 'Gloria Chitsulo',
     position: 'Board Member',
     photo: '/images/board-member-3.png',
     displayOrder: 6,
@@ -89,6 +89,16 @@ export const INITIAL_MOCK_BOARD_DIRECTORS: BoardDirector[] = [
     displayOrder: 7,
     status: 'Published',
     createdAt: '2025-01-25T11:00:00Z',
+    updatedAt: '2026-02-05T16:45:00Z',
+  },
+  {
+    id: 'bod-008',
+    fullName: 'Mercy Banda',
+    position: 'Board Member',
+    photo: '/images/board-member-1.png',
+    displayOrder: 8,
+    status: 'Published',
+    createdAt: '2025-01-28T11:00:00Z',
     updatedAt: '2026-02-05T16:45:00Z',
   },
 ];
