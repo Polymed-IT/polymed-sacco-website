@@ -21,6 +21,9 @@ import { ApplyLoanPage } from './pages/ApplyLoanPage';
 import { SupportEnquiriesPage } from './pages/SupportEnquiriesPage';
 import { LoanApplicationModal } from './components/LoanApplicationModal';
 import { MemberApplicationModal } from './components/MemberApplicationModal';
+import { FloatingButtons } from './components/FloatingButtons';
+import { AIChatDrawer } from './components/AIChatDrawer';
+import { AnnouncementPopup } from './components/AnnouncementPopup';
 import { StaffAdminPortalPage } from './pages/StaffAdminPortalPage';
 
 export default function App() {
@@ -33,6 +36,9 @@ export default function App() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isMemberModalOpen, setIsMemberModalOpen] = useState<boolean>(false);
   const [isLoanModalOpen, setIsLoanModalOpen] = useState<boolean>(false);
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+
+  const isStaffPortal = /^\/(staff|admin)/i.test(currentPath || '/');
 
   const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -184,6 +190,22 @@ export default function App() {
         isOpen={isLoanModalOpen}
         onClose={() => setIsLoanModalOpen(false)}
       />
+
+      {!isStaffPortal && (
+        <>
+          <FloatingButtons
+            onOpenAIChat={() => setIsChatOpen(true)}
+            isChatOpen={isChatOpen}
+          />
+          <AIChatDrawer
+            isOpen={isChatOpen}
+            onClose={() => setIsChatOpen(false)}
+            onOpenApplyLoan={() => setIsLoanModalOpen(true)}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+          />
+          <AnnouncementPopup />
+        </>
+      )}
     </div>
   );
 }

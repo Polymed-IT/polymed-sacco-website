@@ -68,10 +68,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate = (_path: string) => 
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-[#00AEEF] flex-shrink-0" />
-                <div className="flex flex-col">
-                  <span>+265 1 123 456</span>
-                  <span>+265 888 123 456</span>
-                </div>
+                <a
+                  href="tel:+265883335340"
+                  className="hover:text-[#00AEEF] transition-colors"
+                >
+                  +265 883 335 340
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-[#00AEEF] flex-shrink-0" />

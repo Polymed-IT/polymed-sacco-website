@@ -573,20 +573,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               <h3 className="text-lg font-extrabold text-[#071B35] font-heading mb-2">
                 Call Us
               </h3>
-              <div className="text-slate-600 text-xs sm:text-sm leading-relaxed space-y-0.5 font-medium">
+              <div className="text-slate-600 text-xs sm:text-sm leading-relaxed space-y-1 font-medium">
                 <p>
-                  <a href="tel:+2651821406" className="hover:text-[#00B1F0] transition-colors">
-                    +265 1 821 406
+                  <a href="tel:+265883335340" className="hover:text-[#00B1F0] transition-colors">
+                    +265 883 335 340
                   </a>
                 </p>
                 <p>
-                  <a href="tel:+265888123456" className="hover:text-[#00B1F0] transition-colors">
-                    +265 888 123 456
-                  </a>
-                </p>
-                <p>
-                  <a href="tel:+265999222456" className="hover:text-[#00B1F0] transition-colors">
-                    +265 999 222 456
+                  <a
+                    href="https://wa.me/265883335340"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#00B1F0] hover:text-[#009cd6] transition-colors font-semibold"
+                  >
+                    WhatsApp: +265 883 335 340
                   </a>
                 </p>
               </div>

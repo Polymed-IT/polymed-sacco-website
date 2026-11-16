@@ -14,7 +14,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({ isOpen, onClose })
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
     const encodedMsg = encodeURIComponent(message);
-    window.open(`https://wa.me/2651123456?text=${encodedMsg}`, '_blank');
+    window.open(`https://wa.me/265883335340?text=${encodedMsg}`, '_blank', 'noopener,noreferrer');
     onClose();
   };
 
@@ -31,7 +31,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({ isOpen, onClose })
               <h3 className="font-bold text-base font-heading">Polymed SACCO Customer Care</h3>
               <p className="text-xs text-emerald-100 flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
-                Online on WhatsApp (+265 1 123 456)
+                Online on WhatsApp (+265 883 335 340)
               </p>
             </div>
           </div>

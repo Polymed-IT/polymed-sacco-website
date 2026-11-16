@@ -72,7 +72,7 @@ export const INITIAL_MOCK_VACANCIES: VacancyItem[] = [
     experience: '3+ years in IT infrastructure or financial systems administration',
     skills: ['Network Security', 'Database Management', 'Core Banking Software', 'Disaster Recovery', 'Helpdesk Support'],
     howToApply: 'Submit your detailed curriculum vitae, cover letter, and copies of academic certificates to recruitment@polymedsacco.mw.',
-    contactInformation: 'Human Resources & IT Directorate, Polymed SACCO, P.O. Box 3012, Blantyre | Phone: +265 1 820 444',
+    contactInformation: 'Human Resources & IT Directorate, Polymed SACCO, P.O. Box 3012, Blantyre | Phone: +265 883 335 340',
     salaryInformation: 'Competitive salary package commensurate with qualifications and SACCO salary scale.',
     benefits: ['Comprehensive Medical Cover', 'SACCO Contributory Pension Scheme', 'Annual Performance Bonus', 'Subsidized Staff Loans'],
     additionalNotes: 'Polymed SACCO is an equal opportunity employer. Only shortlisted candidates will be contacted.',

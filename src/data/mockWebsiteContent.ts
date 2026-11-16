@@ -196,7 +196,7 @@ export const INITIAL_MOCK_WEBSITE_SECTIONS: WebsiteSectionContent[] = [
     heading: 'We are Here to Help You',
     description: 'Get in touch with our dedicated customer support team via phone, email, WhatsApp, or visit any of our service centers.',
     buttonText: 'Send a Message',
-    sectionText: 'Head Office: Private Bag 302, Capital City, Lilongwe 3, Malawi. Phone: +265 (0) 1 772 455. Email: info@polymedsacco.mw',
+    sectionText: 'Head Office: Private Bag 302, Capital City, Lilongwe 3, Malawi. Phone: +265 883 335 340. Email: info@polymedsacco.mw',
     secondaryHeading: 'Operating Hours',
     secondaryText: 'Monday to Friday: 8:00 AM - 4:30 PM | Saturday: 8:30 AM - 12:00 PM | Closed on Sundays and Public Holidays.',
     images: [
