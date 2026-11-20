@@ -125,18 +125,18 @@ export const ManagementProfileCard: React.FC<ManagementProfileCardProps> = ({
         )}
       </div>
 
-      {/* Sky-Blue Name Label (#00B1F0, White Text) */}
+      {/* Sky-Blue Name Label (#00AEEF, White Text) */}
       <div
         title={member.name}
-        className="w-full h-[30px] xl:h-[32px] rounded-lg px-2 bg-[#00B1F0] text-white font-bold text-[11.5px] xl:text-[12.5px] flex items-center justify-center text-center leading-tight shrink-0"
+        className="w-full h-[30px] xl:h-[32px] rounded-lg px-2 bg-[#00AEEF] text-[#FFFFFF] font-bold text-[11.5px] xl:text-[12.5px] flex items-center justify-center text-center leading-tight shrink-0"
       >
         <span className="truncate">{member.name}</span>
       </div>
 
-      {/* Dark-Blue Job Title Label (#0056D6, White Text) */}
+      {/* Pale Sky-Blue Job Title Label (#E8F7FD, Dark Navy Text) */}
       <div
         title={member.position}
-        className="w-full min-h-[34px] xl:min-h-[38px] rounded-lg px-1.5 py-1 bg-[#0056D6] text-white font-bold text-[10px] xl:text-[10.5px] flex items-center justify-center text-center leading-[1.15] shrink-0 mt-1"
+        className="w-full min-h-[34px] xl:min-h-[38px] rounded-lg px-1.5 py-1 bg-[#E8F7FD] text-[#071B35] font-semibold text-[10px] xl:text-[10.5px] flex items-center justify-center text-center leading-[1.15] shrink-0 mt-1"
       >
         <span>{member.position}</span>
       </div>

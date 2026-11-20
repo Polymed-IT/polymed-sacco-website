@@ -7,6 +7,10 @@ interface PageHeroImageSliderProps {
   altTextA?: string;
   altTextB?: string;
   className?: string;
+  containerClassName?: string;
+  imageAClassName?: string;
+  imageBClassName?: string;
+  imageBWrapperClassName?: string;
   intervalMs?: number;
 }
 
@@ -17,6 +21,10 @@ export const PageHeroImageSlider: React.FC<PageHeroImageSliderProps> = ({
   altTextA = 'Polymed SACCO',
   altTextB = 'Polymed SACCO',
   className = 'block w-auto h-auto max-h-[300px] sm:max-h-[360px] lg:max-h-[400px] max-w-full object-contain rounded-lg sm:rounded-xl select-none',
+  containerClassName,
+  imageAClassName,
+  imageBClassName,
+  imageBWrapperClassName,
   intervalMs = 4500,
 }) => {
   // Image A must appear first, do not show image B before image A
@@ -28,6 +36,9 @@ export const PageHeroImageSlider: React.FC<PageHeroImageSliderProps> = ({
 
   // Preload Image A and Image B immediately when the page loads
   useEffect(() => {
+    setCurrentSlide(0);
+    setIsImageBReady(false);
+
     if (!imageA) return;
 
     // Preload Image A immediately
@@ -73,14 +84,23 @@ export const PageHeroImageSlider: React.FC<PageHeroImageSliderProps> = ({
     );
   }
 
+  const useFixedContainer = Boolean(containerClassName);
+
   return (
-    <div className="relative inline-grid grid-cols-1 grid-rows-1 items-center justify-center overflow-hidden rounded-lg sm:rounded-xl">
+    <div
+      className={
+        containerClassName ||
+        'relative inline-grid grid-cols-1 grid-rows-1 items-center justify-center overflow-hidden rounded-lg sm:rounded-xl'
+      }
+    >
       {/* Image A: Displayed immediately, overlaps with Image B during crossfade */}
       <img
         id={currentSlide === 0 ? id : undefined}
         src={imageA}
         alt={altTextA}
-        className={`${className} col-start-1 row-start-1 transition-opacity duration-1000 ease-in-out`}
+        className={`${imageAClassName || className} ${
+          useFixedContainer ? 'absolute inset-0 w-full h-full' : 'col-start-1 row-start-1'
+        } transition-opacity duration-1000 ease-in-out`}
         style={{
           opacity: currentSlide === 0 ? 1 : 0,
           pointerEvents: currentSlide === 0 ? 'auto' : 'none',
@@ -93,21 +113,45 @@ export const PageHeroImageSlider: React.FC<PageHeroImageSliderProps> = ({
 
       {/* Image B: Preloaded in background, overlaps Image A directly with smooth crossfade */}
       {imageB && (
-        <img
-          id={currentSlide === 1 ? id : undefined}
-          src={imageB}
-          alt={altTextB}
-          className={`${className} col-start-1 row-start-1 transition-opacity duration-1000 ease-in-out`}
-          style={{
-            opacity: currentSlide === 1 ? 1 : 0,
-            pointerEvents: currentSlide === 1 ? 'auto' : 'none',
-            zIndex: currentSlide === 1 ? 2 : 1,
-          }}
-          loading="eager"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onLoad={() => setIsImageBReady(true)}
-        />
+        useFixedContainer && imageBWrapperClassName ? (
+          <div
+            className={`absolute inset-0 w-full h-full ${imageBWrapperClassName} transition-opacity duration-1000 ease-in-out`}
+            style={{
+              opacity: currentSlide === 1 ? 1 : 0,
+              pointerEvents: currentSlide === 1 ? 'auto' : 'none',
+              zIndex: currentSlide === 1 ? 2 : 1,
+            }}
+          >
+            <img
+              id={currentSlide === 1 ? id : undefined}
+              src={imageB}
+              alt={altTextB}
+              className={imageBClassName || className}
+              loading="eager"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onLoad={() => setIsImageBReady(true)}
+            />
+          </div>
+        ) : (
+          <img
+            id={currentSlide === 1 ? id : undefined}
+            src={imageB}
+            alt={altTextB}
+            className={`${imageBClassName || className} ${
+              useFixedContainer ? 'absolute inset-0 w-full h-full' : 'col-start-1 row-start-1'
+            } transition-opacity duration-1000 ease-in-out`}
+            style={{
+              opacity: currentSlide === 1 ? 1 : 0,
+              pointerEvents: currentSlide === 1 ? 'auto' : 'none',
+              zIndex: currentSlide === 1 ? 2 : 1,
+            }}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onLoad={() => setIsImageBReady(true)}
+          />
+        )
       )}
     </div>
   );

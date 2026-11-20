@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CalendarCheck, Coins, ShieldCheck, Users } from 'lucide-react';
+import { CalendarCheck, Coins, Users } from 'lucide-react';
 
 interface FeatureItem {
   title: string;
@@ -15,10 +15,6 @@ const features: FeatureItem[] = [
   {
     title: 'Affordable Loan Products',
     icon: Coins,
-  },
-  {
-    title: 'Safe & Secure Services',
-    icon: ShieldCheck,
   },
   {
     title: 'Member-Focused',
@@ -42,8 +38,8 @@ export const WhyChooseUs: React.FC = () => {
           </p>
         </div>
 
-        {/* Four Compact Circular Cards Grid - Centered with balanced spacing */}
-        <div className="max-w-md sm:max-w-xl lg:max-w-[860px] xl:max-w-[890px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-center justify-center">
+        {/* Three Compact Circular Cards Grid - Centered horizontally with equal spacing */}
+        <div className="max-w-md sm:max-w-[630px] lg:max-w-[660px] xl:max-w-[690px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 lg:gap-6 items-center justify-center">
           {features.map((feature, index) => {
             const IconComponent = feature.icon;
 

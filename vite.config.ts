@@ -530,18 +530,500 @@ function createContactHandler(envVars: Record<string, string>) {
   };
 }
 
+// Server-side Careers Application validation, file persistence, idempotency & optional SMTP dispatch middleware
+function createCareersApplicationHandler(envVars: Record<string, string>) {
+  const careersRootDir = path.join(os.tmpdir(), 'polymed-sacco-careers');
+  const idempotencyFilePath = path.join(careersRootDir, 'idempotency.json');
+  const idempotencyMap = new Map<string, { applicationId: string; timestamp: string }>();
+  const inFlightMap = new Map<string, Promise<{ applicationId: string; timestamp: string }>>();
+
+  // Hydrate previously persisted idempotency records if available
+  try {
+    if (fs.existsSync(idempotencyFilePath)) {
+      const parsed = JSON.parse(fs.readFileSync(idempotencyFilePath, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        for (const [token, record] of Object.entries(parsed)) {
+          if (
+            record &&
+            typeof record === 'object' &&
+            typeof (record as any).applicationId === 'string' &&
+            typeof (record as any).timestamp === 'string'
+          ) {
+            idempotencyMap.set(token, {
+              applicationId: (record as any).applicationId,
+              timestamp: (record as any).timestamp,
+            });
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore corrupted cache file on startup
+  }
+
+  const persistIdempotencyRecord = (
+    token: string,
+    record: { applicationId: string; timestamp: string }
+  ) => {
+    idempotencyMap.set(token, record);
+    try {
+      fs.mkdirSync(careersRootDir, { recursive: true });
+      const serialized: Record<string, { applicationId: string; timestamp: string }> = {};
+      for (const [k, v] of idempotencyMap.entries()) {
+        serialized[k] = v;
+      }
+      fs.writeFileSync(idempotencyFilePath, JSON.stringify(serialized, null, 2), 'utf8');
+    } catch {
+      // Non-fatal if disk cache write fails
+    }
+  };
+
+  return (req: any, res: any) => {
+    if (req.method !== 'POST') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ success: false, error: 'Method Not Allowed' }));
+      return;
+    }
+
+    const chunks: Buffer[] = [];
+    let totalBytes = 0;
+    const maxBodyBytes = 145 * 1024 * 1024; // Up to 10 files x 10MB + base64 overhead
+
+    req.on('data', (chunk: Buffer) => {
+      totalBytes += chunk.length;
+      if (totalBytes <= maxBodyBytes) {
+        chunks.push(chunk);
+      }
+    });
+
+    req.on('end', async () => {
+      res.setHeader('Content-Type', 'application/json');
+
+      if (totalBytes > maxBodyBytes) {
+        res.statusCode = 413;
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: 'Total application payload exceeds the allowed size limit.',
+          })
+        );
+        return;
+      }
+
+      let data: any;
+      try {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: 'Invalid application request payload.',
+          })
+        );
+        return;
+      }
+
+      // 0. Idempotency check (prevent duplicate applications on retries or concurrent clicks)
+      const rawToken = typeof data.submissionToken === 'string' ? data.submissionToken.trim() : '';
+      const submissionToken =
+        rawToken && /^[a-zA-Z0-9_-]{8,128}$/.test(rawToken) ? rawToken : '';
+
+      if (submissionToken) {
+        const existingRecord = idempotencyMap.get(submissionToken);
+        if (existingRecord) {
+          const existingDir = path.join(careersRootDir, existingRecord.applicationId);
+          if (fs.existsSync(existingDir)) {
+            res.statusCode = 200;
+            res.end(
+              JSON.stringify({
+                success: true,
+                applicationId: existingRecord.applicationId,
+                timestamp: existingRecord.timestamp,
+                message: 'Application Submitted Successfully!',
+              })
+            );
+            return;
+          }
+          idempotencyMap.delete(submissionToken);
+        }
+
+        const pendingPromise = inFlightMap.get(submissionToken);
+        if (pendingPromise) {
+          try {
+            const resolved = await pendingPromise;
+            res.statusCode = 200;
+            res.end(
+              JSON.stringify({
+                success: true,
+                applicationId: resolved.applicationId,
+                timestamp: resolved.timestamp,
+                message: 'Application Submitted Successfully!',
+              })
+            );
+            return;
+          } catch (err) {
+            res.statusCode = 500;
+            res.end(
+              JSON.stringify({
+                success: false,
+                error:
+                  (err as Error)?.message ||
+                  'Unable to submit your application right now. Please try again.',
+              })
+            );
+            return;
+          }
+        }
+      }
+
+      // 1. Validate Applicant Details on the server
+      const applicant = data.applicant || {};
+      const fullName = typeof applicant.fullName === 'string' ? applicant.fullName.trim() : '';
+      const email = typeof applicant.email === 'string' ? applicant.email.trim() : '';
+      const phone = typeof applicant.phone === 'string' ? applicant.phone.trim() : '';
+      const department =
+        typeof applicant.department === 'string' ? applicant.department.trim() : '';
+      const preferredLocation =
+        typeof applicant.preferredLocation === 'string'
+          ? applicant.preferredLocation.trim()
+          : '';
+      const vacancyTitle =
+        typeof applicant.vacancyTitle === 'string' ? applicant.vacancyTitle.trim() : '';
+
+      if (fullName.length < 2) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ success: false, error: 'Please enter your full name.' }));
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!emailRegex.test(email)) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ success: false, error: 'Please enter a valid email address.' }));
+        return;
+      }
+
+      const phoneDigits = phone.replace(/\D/g, '');
+      const phoneFormatRegex = /^[+]?[\d\s\-()]{7,20}$/;
+      if (!phoneFormatRegex.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ success: false, error: 'Please enter a valid phone number.' }));
+        return;
+      }
+
+      if (!department || department.length > 120) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ success: false, error: 'Please select a department.' }));
+        return;
+      }
+
+      if (!preferredLocation || preferredLocation.length > 120) {
+        res.statusCode = 400;
+        res.end(JSON.stringify({ success: false, error: 'Please select a preferred location.' }));
+        return;
+      }
+
+      // 2. Validate Uploaded CV and Supporting Documents
+      const files = Array.isArray(data.files) ? data.files : [];
+
+      if (files.length === 0) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: 'Please attach your CV and supporting documents to submit your application.',
+          })
+        );
+        return;
+      }
+
+      if (files.length > 10) {
+        res.statusCode = 400;
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: 'Maximum 10 files allowed per application.',
+          })
+        );
+        return;
+      }
+
+      const allowedExts = new Set(['PDF', 'DOCX', 'JPG', 'JPEG', 'PNG']);
+      const maxSingleFileBytes = 10 * 1024 * 1024;
+      const processedAttachments: Array<{
+        name: string;
+        safeName: string;
+        size: string;
+        sizeBytes: number;
+        extension: string;
+        buffer: Buffer;
+      }> = [];
+
+      for (const f of files) {
+        const origName = path.basename(String(f?.name || 'document'));
+        const extFromName = origName.includes('.')
+          ? origName.split('.').pop()?.toUpperCase() || ''
+          : '';
+        const ext = (extFromName || String(f?.extension || '')).toUpperCase();
+
+        if (!allowedExts.has(ext)) {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({
+              success: false,
+              error: `Unsupported file format for "${origName}". Accepted formats: PDF, DOCX, JPG, PNG.`,
+            })
+          );
+          return;
+        }
+
+        if (typeof f?.contentBase64 !== 'string' || f.contentBase64.length === 0) {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({
+              success: false,
+              error: `Missing file content for "${origName}".`,
+            })
+          );
+          return;
+        }
+
+        const cleanBase64 = f.contentBase64.includes(',')
+          ? f.contentBase64.split(',')[1]
+          : f.contentBase64;
+        const fileBuffer = Buffer.from(cleanBase64, 'base64');
+
+        if (fileBuffer.length === 0 || fileBuffer.length > maxSingleFileBytes) {
+          res.statusCode = 400;
+          res.end(
+            JSON.stringify({
+              success: false,
+              error: `"${origName}" exceeds the 10 MB file size limit or is empty.`,
+            })
+          );
+          return;
+        }
+
+        const baseSafeName = origName.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const uniqueSafeName = `${processedAttachments.length + 1}_${baseSafeName}`;
+        processedAttachments.push({
+          name: origName,
+          safeName: uniqueSafeName,
+          size: String(f.size || `${Math.max(1, Math.round(fileBuffer.length / 1024))} KB`),
+          sizeBytes: fileBuffer.length,
+          extension: ext,
+          buffer: fileBuffer,
+        });
+      }
+
+      const processApplication = async (): Promise<{
+        applicationId: string;
+        timestamp: string;
+      }> => {
+        const applicationId = `APP-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+        const timestamp = new Date().toISOString();
+        const applicationDir = path.join(careersRootDir, applicationId);
+        fs.mkdirSync(applicationDir, { recursive: true });
+
+        const manifest = {
+          applicationId,
+          submissionToken: submissionToken || undefined,
+          timestamp,
+          applicant: {
+            fullName,
+            email,
+            phone,
+            department,
+            preferredLocation,
+            ...(vacancyTitle ? { vacancyTitle } : {}),
+          },
+          files: processedAttachments.map((a) => ({
+            name: a.name,
+            storedAs: a.safeName,
+            size: a.size,
+            sizeBytes: a.sizeBytes,
+            extension: a.extension,
+          })),
+        };
+
+        fs.writeFileSync(
+          path.join(applicationDir, 'manifest.json'),
+          JSON.stringify(manifest, null, 2),
+          'utf8'
+        );
+
+        for (const att of processedAttachments) {
+          fs.writeFileSync(path.join(applicationDir, att.safeName), att.buffer);
+        }
+
+        // Optional email dispatch when SMTP credentials are configured on server
+        const recipientEmail = (
+          process.env.OFFICIAL_RECIPIENT_EMAIL ||
+          envVars.OFFICIAL_RECIPIENT_EMAIL ||
+          ''
+        ).trim();
+        const smtpHost = (process.env.SMTP_HOST || envVars.SMTP_HOST || '').trim();
+        const smtpPort = Number(process.env.SMTP_PORT || envVars.SMTP_PORT || 587);
+        const smtpUser = (process.env.SMTP_USER || envVars.SMTP_USER || '').trim();
+        const smtpPass = process.env.SMTP_PASS || envVars.SMTP_PASS || '';
+
+        if (recipientEmail && smtpHost && smtpUser && smtpPass) {
+          try {
+            const transporter = nodemailer.createTransport({
+              host: smtpHost,
+              port: smtpPort,
+              secure: smtpPort === 465,
+              auth: { user: smtpUser, pass: smtpPass },
+              connectionTimeout: 4000,
+              greetingTimeout: 4000,
+              socketTimeout: 5000,
+            });
+
+            const emailAttachments = processedAttachments.map((a) => ({
+              filename: a.name,
+              content: a.buffer,
+            }));
+
+            await transporter.sendMail({
+              from: `"Polymed SACCO Careers Portal" <${smtpUser}>`,
+              to: recipientEmail,
+              replyTo: email,
+              subject: `New Careers Application: ${fullName} (${department})`,
+              text: [
+                'New Careers Application Received',
+                '',
+                `Reference: ${applicationId}`,
+                `Full Name: ${fullName}`,
+                `Email Address: ${email}`,
+                `Phone Number: ${phone}`,
+                `Department of Interest: ${department}`,
+                `Preferred Location: ${preferredLocation}`,
+                ...(vacancyTitle ? [`Vacancy Applied For: ${vacancyTitle}`] : []),
+                `Submitted At: ${timestamp}`,
+                '',
+                `Attached Documents (${processedAttachments.length}):`,
+                ...processedAttachments.map((a) => `- ${a.name} (${a.size})`),
+              ].join('\n'),
+              html: `
+                <div style="font-family: Arial, sans-serif; color: #071B35; line-height: 1.6;">
+                  <h2 style="color: #00B1F0; margin-bottom: 12px;">New Careers Application Received</h2>
+                  <table style="border-collapse: collapse; margin: 16px 0; width: 100%; max-width: 560px;">
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Reference</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(applicationId)}</td></tr>
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Full Name</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(fullName)}</td></tr>
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Email Address</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(email)}</td></tr>
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Phone Number</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(phone)}</td></tr>
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Department</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(department)}</td></tr>
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Preferred Location</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(preferredLocation)}</td></tr>
+                    ${vacancyTitle ? `<tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Vacancy</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(vacancyTitle)}</td></tr>` : ''}
+                    <tr><td style="padding: 6px 10px; font-weight: bold; border: 1px solid #e2e8f0;">Submitted At</td><td style="padding: 6px 10px; border: 1px solid #e2e8f0;">${escapeHtml(timestamp)}</td></tr>
+                  </table>
+                  <h3 style="margin-bottom: 8px;">Attached Files (${processedAttachments.length}):</h3>
+                  <ul>
+                    ${processedAttachments
+                      .map((a) => `<li>${escapeHtml(a.name)} (${escapeHtml(a.size)})</li>`)
+                      .join('')}
+                  </ul>
+                </div>
+              `,
+              attachments: emailAttachments,
+            });
+
+            await transporter.sendMail({
+              from: `"Polymed SACCO" <${smtpUser}>`,
+              to: email,
+              subject: 'Polymed SACCO – Application Received',
+              text: [
+                `Dear ${fullName},`,
+                '',
+                'Thank you for your interest in joining Polymed SACCO.',
+                'We have received your application and supporting documents. Your details will be kept on record, and we will contact you if a suitable opportunity becomes available.',
+                '',
+                `Reference: ${applicationId}`,
+                '',
+                'Regards,',
+                'Polymed SACCO Human Resources',
+              ].join('\n'),
+            });
+          } catch (emailErr) {
+            console.warn(
+              '[Polymed SACCO Careers API] Application saved to disk; optional SMTP dispatch failed:',
+              (emailErr as Error)?.message || 'Unknown SMTP error'
+            );
+          }
+        }
+
+        if (submissionToken) {
+          persistIdempotencyRecord(submissionToken, { applicationId, timestamp });
+        }
+
+        console.log('[Polymed SACCO Careers API]', {
+          applicationId,
+          timestamp,
+          department,
+          preferredLocation,
+          filesCount: processedAttachments.length,
+          status: 'Saved',
+        });
+
+        return { applicationId, timestamp };
+      };
+
+      const promise = processApplication();
+      if (submissionToken) {
+        inFlightMap.set(submissionToken, promise);
+      }
+
+      try {
+        const result = await promise;
+        res.statusCode = 200;
+        res.end(
+          JSON.stringify({
+            success: true,
+            applicationId: result.applicationId,
+            timestamp: result.timestamp,
+            message: 'Application Submitted Successfully!',
+          })
+        );
+      } catch (err) {
+        console.error(
+          '[Polymed SACCO Careers API] Submission error:',
+          (err as Error)?.message || 'Unknown error'
+        );
+        res.statusCode = 500;
+        res.end(
+          JSON.stringify({
+            success: false,
+            error:
+              'We could not save your application right now. Your details have been kept—please try again.',
+          })
+        );
+      } finally {
+        if (submissionToken) {
+          inFlightMap.delete(submissionToken);
+        }
+      }
+    });
+  };
+}
+
 function documentSubmissionApiPlugin(envVars: Record<string, string>) {
   const docHandler = createSubmissionHandler(envVars);
   const contactHandler = createContactHandler(envVars);
+  const careersHandler = createCareersApplicationHandler(envVars);
   return {
     name: 'document-submission-api',
     configureServer(server: any) {
       server.middlewares.use('/api/submit-documents', docHandler);
       server.middlewares.use('/api/contact-message', contactHandler);
+      server.middlewares.use('/api/careers-application', careersHandler);
     },
     configurePreviewServer(server: any) {
       server.middlewares.use('/api/submit-documents', docHandler);
       server.middlewares.use('/api/contact-message', contactHandler);
+      server.middlewares.use('/api/careers-application', careersHandler);
     },
   };
 }
@@ -549,8 +1031,13 @@ function documentSubmissionApiPlugin(envVars: Record<string, string>) {
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const envVars = loadEnv(mode, process.cwd(), '');
+  const fallbackMapsKey =
+    envVars.GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_API_KEY || '';
   return {
     plugins: [react(), tailwindcss(), documentSubmissionApiPlugin(envVars)],
+    define: {
+      __GMP_FALLBACK_KEY__: JSON.stringify(fallbackMapsKey),
+    },
     server: {
       port: 3000,
       host: '0.0.0.0',

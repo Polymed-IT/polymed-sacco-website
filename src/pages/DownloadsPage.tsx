@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { PageHeroImageSlider } from '../components/PageHeroImageSlider';
 import {
   Download,
   Pencil,
@@ -12,7 +11,6 @@ import {
   AlertCircle,
   Trash2,
   ChevronRight,
-  ArrowRight,
   Layers,
   HardDrive,
   FileText,
@@ -499,27 +497,26 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
               Home
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[#1a56db] font-semibold">Downloads</span>
+            <span className="text-[#00B1F0] font-semibold">Downloads</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
             {/* LEFT COLUMN: Text Panel */}
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-4 sm:space-y-5 text-left py-2 lg:pr-4">
+            <div className="lg:col-span-6 flex flex-col justify-start space-y-5 text-left pt-1 sm:pt-2 lg:pt-4 pb-2 lg:pr-4">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: 0.35 }}
               >
-                <span className="text-xs font-bold uppercase tracking-widest text-[#1a56db] bg-blue-50/80 border border-blue-200/80 px-3.5 py-1.5 rounded-full inline-block mb-2 shadow-2xs">
-                  Downloads
-                </span>
-
-                <h1 className="text-2xl sm:text-3xl md:text-[34px] lg:text-[42px] font-black text-[#0f172a] leading-[1.12] font-heading tracking-tight">
-                  FORMS, POLICIES & <br />
-                  <span className="text-[#1a56db]">RESOURCE DOWNLOADS</span>
+                <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black leading-[1.12] font-heading tracking-tight text-[#071B35]">
+                  FORMS, POLICIES &amp;{' '}
+                  <span className="block text-[#00B1F0]">
+                    RESOURCE DOWNLOADS
+                  </span>
                 </h1>
 
-                <div className="w-12 h-[3.5px] bg-[#1a56db] rounded-full mt-3 mb-2" />
+                {/* Short Sky-Blue Accent Bar */}
+                <div className="w-16 h-1.5 bg-[#00B1F0] rounded-full mt-3.5" />
               </motion.div>
 
               <motion.div
@@ -537,25 +534,6 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
                   document submission process.
                 </p>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.2 }}
-                className="pt-1"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    const el = document.getElementById('available-downloads');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1a56db] hover:bg-[#1242b3] text-white text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                >
-                  <span>Explore Downloads</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </motion.div>
             </div>
 
             {/* RIGHT COLUMN: Framed Hero Slider */}
@@ -566,13 +544,14 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
                 transition={{ duration: 0.35 }}
                 className="w-fit max-w-full inline-flex items-center justify-center bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-md shadow-blue-950/5"
               >
-                <PageHeroImageSlider
+                <img
                   id="downloads-hero-photo"
-                  imageA="/images/downloads-a.png"
-                  imageB="/images/downloads-b.png"
-                  altTextA="Polymed SACCO Downloads Centre"
-                  altTextB="Polymed SACCO Resource Downloads"
+                  src="/images/downloads-1.webp"
+                  alt="Polymed SACCO members viewing and downloading official forms"
                   className="block w-auto h-auto max-h-[320px] sm:max-h-[380px] lg:max-h-[420px] max-w-full object-contain rounded-lg sm:rounded-xl select-none"
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
                 />
               </motion.div>
             </div>
@@ -581,7 +560,7 @@ export const DownloadsPage: React.FC<DownloadsPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* 2. AVAILABLE DOWNLOADS SECTION (3-Column Grid: 3 in Row 1, 4th on LEFT in Row 2) */}
-      <section id="available-downloads" className="py-14 sm:py-20 bg-[#F0F7FC]">
+      <section id="available-downloads" className="py-14 sm:py-20 bg-[#F1F4F6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Centred Section Heading */}
           <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">

@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   AlertCircle,
   ArrowRight,
+  ChevronRight,
   X,
 } from 'lucide-react';
 import { NewsArticle } from '../data/mockNewsArticles';
@@ -143,14 +144,13 @@ const NewsroomComingSoonIllustration: React.FC = () => (
 );
 
 export const NewsPage: React.FC<NewsPageProps> = ({
+  onNavigate,
   publishedNews = [],
   onBrevoSubscribe,
 }) => {
   const [activeTab, setActiveTab] = useState<NewsTab>('News');
   const [selectedCategory, setSelectedCategory] = useState<string>('All News');
   const [selectedArticle, setSelectedArticle] = useState<NewsArticle | null>(null);
-  const [heroImgSrc, setHeroImgSrc] = useState('/images/careers-a.png');
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   // Stay Updated (Brevo-ready email-only subscription state)
   const [subscribeEmail, setSubscribeEmail] = useState('');
@@ -247,16 +247,32 @@ export const NewsPage: React.FC<NewsPageProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 1. HERO SECTION (Aligned directly with Careers page blue background, spacing & image framing) */}
-      <section className="relative w-full bg-gradient-to-b from-[#EDF6FD] to-[#E6F2FC] pt-10 sm:pt-14 pb-8 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Side: Text */}
+      {/* 1. HERO SECTION (Matching Careers page layout, breadcrumb, spacing & image framing) */}
+      <section className="relative w-full bg-gradient-to-r from-[#edf4fe] via-[#f3f7fd] to-[#e8f1fd] overflow-hidden py-6 sm:py-9 lg:py-11 border-b border-slate-200/60">
+        <div className="absolute top-6 left-1/4 w-72 h-72 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/3 left-10 w-96 h-96 bg-white/60 rounded-full blur-2xl pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative w-full z-10">
+          {/* Breadcrumb Navigation */}
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-3 sm:mb-4 font-medium">
+            <button
+              type="button"
+              onClick={() => onNavigate && onNavigate('/')}
+              className="hover:text-[#1a56db] transition-colors cursor-pointer"
+            >
+              Home
+            </button>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-[#00B1F0] font-semibold">News</span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
+            {/* Left Side: Heading & Supporting Text */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="lg:col-span-6 text-left space-y-5 lg:pr-4"
+              className="lg:col-span-6 flex flex-col justify-start space-y-5 text-left pt-1 sm:pt-2 lg:pt-3 pb-2 lg:pr-4"
             >
               <div>
                 <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black leading-[1.12] font-heading tracking-tight text-[#071B35]">
@@ -265,7 +281,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <div className="w-16 h-1.5 bg-[#00B1F0] rounded-full mt-3.5" />
               </div>
 
-              <div className="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed max-w-xl">
+              <div className="space-y-3.5 text-slate-700 text-sm sm:text-[15px] leading-relaxed max-w-xl font-normal">
                 <p>
                   Stay informed with the latest news, announcements, promotions and important
                   updates from Polymed SACCO. Discover information about our products, services,
@@ -279,36 +295,23 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               </div>
             </motion.div>
 
-            {/* Right Side: Polymed SACCO Staff Meeting Image (Same framing as Careers page) */}
+            {/* Right Side: News & Updates Hero Photograph */}
             <motion.div
               initial={{ opacity: 0, scale: 0.99 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.35 }}
-              className="lg:col-span-6 flex items-center justify-center lg:justify-end"
+              className="lg:col-span-6 relative flex items-center justify-center lg:justify-end"
             >
               <div className="w-full max-w-xl rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg shadow-sky-950/10 border border-slate-200/80">
-                {!heroImgFailed ? (
-                  <img
-                    src={heroImgSrc}
-                    alt="Polymed SACCO staff team in a boardroom updates briefing"
-                    referrerPolicy="no-referrer"
-                    onError={() => {
-                      if (heroImgSrc !== '/images/about-us-a.png') {
-                        setHeroImgSrc('/images/about-us-a.png');
-                      } else {
-                        setHeroImgFailed(true);
-                      }
-                    }}
-                    className="w-full h-auto aspect-[16/10] object-cover rounded-xl select-none"
-                  />
-                ) : (
-                  <div className="w-full aspect-[16/10] rounded-xl bg-gradient-to-br from-[#E3F3FC] to-[#CDEAF9] flex flex-col items-center justify-center p-6 text-center">
-                    <Newspaper className="w-12 h-12 text-[#00B1F0] mb-3" />
-                    <p className="text-base font-bold text-[#071B35]">
-                      Polymed SACCO News &amp; Updates
-                    </p>
-                  </div>
-                )}
+                <img
+                  id="news-hero-photo"
+                  src="/images/news-1.webp"
+                  alt="Polymed SACCO member reading the latest news and updates"
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="block w-full h-auto rounded-xl select-none"
+                />
               </div>
             </motion.div>
           </div>
@@ -316,7 +319,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
       </section>
 
       {/* 2. NEWS NAVIGATION TABS + CONTENT & RIGHT SIDEBAR */}
-      <section className="pb-14 sm:pb-18">
+      <section className="pt-8 sm:pt-10 pb-14 sm:pb-18">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Four Navigation Tabs inside Clean White Container */}
           <div
@@ -566,10 +569,10 @@ export const NewsPage: React.FC<NewsPageProps> = ({
                 <button
                   type="button"
                   onClick={handleViewEvents}
-                  className="w-full py-2.5 px-5 rounded-full border border-[#00B1F0] text-[#0077B6] hover:bg-sky-50 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full py-2.5 px-5 rounded-full bg-[#00B1F0] hover:bg-[#009cd6] text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                 >
                   <span>View Events</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 text-white stroke-[2]" />
                 </button>
               </div>
 

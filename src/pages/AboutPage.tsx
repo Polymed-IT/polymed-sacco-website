@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Users,
   Search,
-  Award,
   Lightbulb,
   Handshake,
   Target,
@@ -21,7 +20,7 @@ interface AboutPageProps {
   onNavigate?: (path: string) => void;
 }
 
-// 4 Core Values matching Why Choose Us / Values Circle reference
+// 3 Core Values matching Why Choose Us / Values Circle reference
 const coreValuesData = [
   {
     id: 'integrity',
@@ -37,11 +36,6 @@ const coreValuesData = [
     id: 'transparency',
     title: 'Transparency',
     icon: Search,
-  },
-  {
-    id: 'excellence',
-    title: 'Excellence',
-    icon: Award,
   },
 ];
 
@@ -84,7 +78,7 @@ const historyMilestones = [
   },
 ];
 
-export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBecomeMember, onNavigate }) => {
+export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
   return (
     <div className="w-full bg-slate-50 min-h-screen">
       {/* 1. HERO SECTION (Matching Home Page Hero Layout: Framed Image Card on Left, Text Panel on Right, Equal Height Alignment) */}
@@ -105,31 +99,27 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBecomeMember, onNavi
               Home
             </button>
             <ArrowRightIcon className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[#1a56db] font-semibold">About Us</span>
+            <span className="text-[#00B1F0] font-semibold">About Us</span>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
             
-            {/* LEFT COLUMN: Text Panel (Left side, matching exact reference layout) */}
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-4 sm:space-y-5 text-left py-2 lg:pr-4">
+            {/* LEFT COLUMN: Text Panel */}
+            <div className="lg:col-span-6 flex flex-col justify-start space-y-5 text-left pt-1 sm:pt-2 lg:pt-4 pb-2 lg:pr-4">
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: 0.35 }}
               >
-                <span className="text-xs font-bold uppercase tracking-widest text-[#1a56db] bg-blue-50/80 border border-blue-200/80 px-3.5 py-1.5 rounded-full inline-block mb-2 shadow-2xs">
-                  About Us
-                </span>
-
-                <h1 className="text-2xl sm:text-3xl md:text-[34px] lg:text-[42px] font-black text-[#0f172a] leading-[1.12] font-heading tracking-tight">
-                  ABOUT <br />
-                  <span className="text-[#1a56db]">
+                <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-black leading-[1.12] font-heading tracking-tight text-[#071B35]">
+                  ABOUT{' '}
+                  <span className="block text-[#00B1F0]">
                     POLYMED SACCO
                   </span>
                 </h1>
-                
-                {/* Short Blue Accent Bar */}
-                <div className="w-12 h-[3.5px] bg-[#1a56db] rounded-full mt-3 mb-2" />
+
+                {/* Short Sky-Blue Accent Bar */}
+                <div className="w-16 h-1.5 bg-[#00B1F0] rounded-full mt-3.5" />
               </motion.div>
 
               <motion.div
@@ -145,42 +135,27 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBecomeMember, onNavi
                   We are committed to promoting financial security, encouraging long-term savings, offering affordable credit, and fostering sustainable economic empowerment for civil servants, healthcare professionals, and entrepreneurs.
                 </p>
               </motion.div>
-
-              {/* Action Button */}
-              {onOpenBecomeMember && (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.2 }}
-                  className="pt-1"
-                >
-                  <button
-                    type="button"
-                    onClick={onOpenBecomeMember}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1a56db] hover:bg-[#1242b3] text-white text-xs sm:text-sm font-bold shadow-sm transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                  >
-                    <span>Become a Member</span>
-                    <ArrowRightIcon className="w-4 h-4" />
-                  </button>
-                </motion.div>
-              )}
             </div>
 
-            {/* RIGHT COLUMN: Authentic Photograph in exact Homepage Slideshow Border */}
+            {/* RIGHT COLUMN: Automatic Two-Image Slideshow in established website picture frame */}
             <div className="lg:col-span-6 relative flex items-center justify-center lg:justify-end">
               <motion.div
                 initial={{ opacity: 0, scale: 0.99 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.35 }}
-                className="w-fit max-w-full inline-flex items-center justify-center bg-white p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-md shadow-blue-950/5"
+                className="w-full max-w-xl rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg shadow-sky-950/10 border border-slate-200/80"
               >
                 <PageHeroImageSlider
                   id="about-us-hero-photo"
-                  imageA="/images/about-us-a.png"
-                  imageB="/images/about-us-b.png"
-                  altTextA="Polymed SACCO About Us"
-                  altTextB="Polymed SACCO About Us Leadership"
-                  className="block w-auto h-auto max-h-[320px] sm:max-h-[380px] lg:max-h-[420px] max-w-full object-contain rounded-lg sm:rounded-xl select-none"
+                  imageA="/images/about-us-1.webp"
+                  imageB="/images/about-us-2.webp"
+                  altTextA="Polymed SACCO team celebration"
+                  altTextB="Polymed SACCO 31st Anniversary"
+                  intervalMs={7000}
+                  containerClassName="relative w-full aspect-[16/10] overflow-hidden rounded-xl bg-white"
+                  imageAClassName="object-cover object-center rounded-xl select-none"
+                  imageBWrapperClassName="bg-[#D4D4D4] rounded-xl overflow-hidden flex items-center justify-center"
+                  imageBClassName="w-full h-full object-contain object-center select-none"
                 />
               </motion.div>
             </div>
@@ -428,8 +403,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenBecomeMember, onNavi
             <div className="w-12 sm:w-14 h-1 bg-[#00AEEF] rounded-full mx-auto my-2" />
           </div>
 
-          {/* Four Circular Value Cards Grid - Matching Why Choose Polymed SACCO horizontal spacing & distribution */}
-          <div className="max-w-md sm:max-w-xl lg:max-w-[860px] xl:max-w-[890px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 items-center justify-center">
+          {/* Three Circular Value Cards Grid - Centered horizontally with equal spacing */}
+          <div className="max-w-xs sm:max-w-2xl lg:max-w-[680px] xl:max-w-[710px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 items-center justify-items-center">
             {coreValuesData.map((item, index) => {
               const IconComponent = item.icon;
 

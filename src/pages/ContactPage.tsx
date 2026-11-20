@@ -14,8 +14,8 @@ import {
   Pencil,
   MessageSquare,
   Loader2,
-  Headphones,
 } from 'lucide-react';
+import { FindUsSection } from '../components/BranchLocationMap';
 
 export interface FaqItem {
   id: string;
@@ -89,21 +89,11 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   } | null>(null);
 
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
-  const [heroImgSrc, setHeroImgSrc] = useState('/images/contact-us-a.png');
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
 
   const activeFaqs = faqItems.length > 0 ? faqItems : DEFAULT_FAQ_ITEMS;
 
   const toggleFaq = (id: string) => {
     setOpenFaqId((prev) => (prev === id ? null : id));
-  };
-
-  const handleHeroImageError = () => {
-    if (heroImgSrc === '/images/contact-us-a.png') {
-      setHeroImgSrc('/images/contact-us-b.png');
-    } else {
-      setHeroImgFailed(true);
-    }
   };
 
   const validateForm = (): boolean => {
@@ -211,22 +201,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   return (
     <div className="w-full bg-[#ECF6FD] text-[#071B35] font-sans antialiased">
       {/* 1. HERO SECTION – WE'RE HERE TO HELP YOU */}
-      <section className="relative w-full bg-gradient-to-b from-[#EDF6FD] to-[#E6F2FC] pt-8 sm:pt-12 pb-10 sm:pb-12">
+      <section className="relative w-full bg-gradient-to-b from-[#EDF6FD] to-[#E6F2FC] pt-6 sm:pt-9 lg:pt-11 pb-10 sm:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Subtle Breadcrumb Matching Website Navigation */}
+          {/* Breadcrumb Matching News Page */}
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 mb-5 font-medium"
+            className="flex items-center gap-2 text-xs sm:text-sm text-slate-500 mb-3 sm:mb-4 font-medium"
           >
             <button
               type="button"
               onClick={() => onNavigate && onNavigate('/')}
-              className="hover:text-[#00B1F0] transition-colors cursor-pointer"
+              className="hover:text-[#1a56db] transition-colors cursor-pointer"
             >
               Home
             </button>
             <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[#071B35] font-semibold">Contact Us</span>
+            <span className="text-[#00B1F0] font-semibold">Contact Us</span>
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -267,20 +257,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               className="lg:col-span-6 flex items-center justify-center lg:justify-end"
             >
               <div className="w-full max-w-xl rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg shadow-sky-950/10 border border-slate-200/80">
-                {!heroImgFailed ? (
-                  <img
-                    src={heroImgSrc}
-                    alt="Polymed SACCO Member Service Officer and Client Support team"
-                    referrerPolicy="no-referrer"
-                    onError={handleHeroImageError}
-                    className="w-full h-auto aspect-[16/10] object-cover rounded-xl select-none"
-                  />
-                ) : (
-                  <div className="w-full aspect-[16/10] rounded-xl bg-gradient-to-br from-[#E3F3FC] to-[#CDEAF9] flex flex-col items-center justify-center p-6 text-center">
-                    <Headphones className="w-12 h-12 text-[#00B1F0] mb-3" />
-                    <p className="text-base font-bold text-[#071B35]">Polymed SACCO Support Desk</p>
-                  </div>
-                )}
+                <img
+                  id="contact-hero-photo"
+                  src="/images/contact-us-1.webp?v=3"
+                  alt="Polymed SACCO – Do you have a question? Talk to us."
+                  loading="eager"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="block w-full h-auto object-contain rounded-xl select-none"
+                />
               </div>
             </motion.div>
           </div>
@@ -288,7 +273,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       </section>
 
       {/* 2. SEND US A MESSAGE SECTION */}
-      <section className="pb-12 sm:pb-14">
+      <section className="bg-[#EEF2F5] border-t border-b border-[#DCE5EC] py-12 sm:py-14">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Centred Section Heading Outside Card + Short Sky-Blue Underline ONLY */}
           <div className="text-center mb-7">
@@ -539,7 +524,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       </section>
 
       {/* 3. OUR CONTACT INFORMATION SECTION */}
-      <section className="pb-12 sm:pb-14">
+      <section className="bg-[#FFFFFF] border-b border-[#DCE5EC] py-12 sm:py-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-[#071B35] font-heading tracking-tight">
@@ -646,8 +631,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
         </div>
       </section>
 
-      {/* 4. FREQUENTLY ASKED QUESTIONS SECTION */}
-      <section className="pb-16 sm:pb-20">
+      {/* 4. FIND US – BRANCH LOCATIONS SECTION */}
+      <div className="pt-12 sm:pt-14">
+        <FindUsSection />
+      </div>
+
+      {/* 5. FREQUENTLY ASKED QUESTIONS SECTION */}
+      <section className="bg-[#FFFFFF] border-t border-[#DCE5EC] pt-12 sm:pt-14 pb-16 sm:pb-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-[#071B35] font-heading tracking-tight">

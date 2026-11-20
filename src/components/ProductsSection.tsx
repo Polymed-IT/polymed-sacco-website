@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ProductCard } from '../types';
 
 interface ProductsSectionProps {
@@ -199,7 +199,79 @@ const DigitalSmartphoneIcon: React.FC<{ className?: string }> = ({ className = "
   </svg>
 );
 
+const ANIMATION_SEQUENCE: Array<{ cardIndex: number; direction: 'forward' | 'reverse' }> = [
+  // Forward: Card 1 -> Card 2 -> Card 3 -> Card 4 -> Card 5 -> Card 6
+  { cardIndex: 0, direction: 'forward' },
+  { cardIndex: 1, direction: 'forward' },
+  { cardIndex: 2, direction: 'forward' },
+  { cardIndex: 3, direction: 'forward' },
+  { cardIndex: 4, direction: 'forward' },
+  { cardIndex: 5, direction: 'forward' },
+  // Reverse: Card 6 -> Card 5 -> Card 4 -> Card 3 -> Card 2 -> Card 1
+  { cardIndex: 5, direction: 'reverse' },
+  { cardIndex: 4, direction: 'reverse' },
+  { cardIndex: 3, direction: 'reverse' },
+  { cardIndex: 2, direction: 'reverse' },
+  { cardIndex: 1, direction: 'reverse' },
+  { cardIndex: 0, direction: 'reverse' },
+];
+
+const INITIAL_DELAY_MS = 450;
+const ACTIVE_HOLD_MS = 950;
+const RETURN_PAUSE_MS = 400;
+
 export const ProductsSection: React.FC<ProductsSectionProps> = ({ onNavigate }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+  const [iconRotations, setIconRotations] = useState<number[]>(() =>
+    Array(productsData.length).fill(0)
+  );
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setActiveCardIndex(null);
+      setIconRotations(Array(productsData.length).fill(0));
+      return;
+    }
+
+    let stepIndex = 0;
+    let phaseTimerId: number | undefined;
+    let isCancelled = false;
+
+    const runStep = () => {
+      if (isCancelled) return;
+      const { cardIndex, direction } = ANIMATION_SEQUENCE[stepIndex];
+
+      setActiveCardIndex(cardIndex);
+      setIconRotations((prev) =>
+        prev.map((deg, idx) =>
+          idx === cardIndex ? deg + (direction === 'forward' ? 360 : -360) : deg
+        )
+      );
+
+      phaseTimerId = window.setTimeout(() => {
+        if (isCancelled) return;
+        setActiveCardIndex(null);
+
+        phaseTimerId = window.setTimeout(() => {
+          if (isCancelled) return;
+          stepIndex = (stepIndex + 1) % ANIMATION_SEQUENCE.length;
+          runStep();
+        }, RETURN_PAUSE_MS);
+      }, ACTIVE_HOLD_MS);
+    };
+
+    const startTimerId = window.setTimeout(runStep, INITIAL_DELAY_MS);
+
+    return () => {
+      isCancelled = true;
+      window.clearTimeout(startTimerId);
+      if (phaseTimerId !== undefined) {
+        window.clearTimeout(phaseTimerId);
+      }
+    };
+  }, [shouldReduceMotion]);
+
   const handleCardClick = (route: string, e: React.MouseEvent) => {
     e.preventDefault();
     onNavigate(route);
@@ -221,7 +293,10 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({ onNavigate }) 
 
         {/* 6 Products Grid: 3 columns, 2 rows on desktop */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 lg:gap-8">
-          {productsData.map((product) => {
+          {productsData.map((product, index) => {
+            const isActive = !shouldReduceMotion && activeCardIndex === index;
+            const iconRotateDeg = shouldReduceMotion ? 0 : (iconRotations[index] ?? 0);
+
             const renderCardIcon = () => {
               switch (product.id) {
                 case 'savings':
@@ -244,19 +319,44 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({ onNavigate }) 
             return (
               <motion.div
                 key={product.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -5 }}
-                transition={{ duration: 0.35, ease: "easeOut" }}
-                className="group bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between text-center items-center cursor-pointer relative overflow-hidden h-full w-full"
+                initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                animate={{
+                  opacity: 1,
+                  y: isActive ? -6 : 0,
+                  scale: isActive ? 1.055 : 1,
+                  boxShadow: isActive
+                    ? '0 22px 44px -12px rgba(7, 27, 53, 0.16), 0 10px 22px -8px rgba(0, 174, 239, 0.22)'
+                    : '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
+                }}
+                whileHover={shouldReduceMotion ? undefined : { y: isActive ? -6 : -5 }}
+                transition={{
+                  duration: 0.42,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                style={{ zIndex: isActive ? 20 : 1 }}
+                className={`group bg-white rounded-3xl p-6 sm:p-8 border ${
+                  isActive ? 'border-[#00AEEF]/45' : 'border-slate-200/80'
+                } transition-colors duration-300 flex flex-col justify-between text-center items-center cursor-pointer relative overflow-hidden h-full w-full`}
                 onClick={(e) => handleCardClick(product.route, e)}
               >
                 {/* Card Content Container */}
                 <div className="flex flex-col items-center w-full z-10 pt-2 sm:pt-3">
                   {/* Solid sky-blue rounded-square container with white outline icon */}
-                  <div className="w-20 h-20 rounded-[22px] bg-[#00AEEF] flex items-center justify-center mx-auto shadow-xs group-hover:scale-105 transition-transform duration-300">
-                    {renderCardIcon()}
+                  <div
+                    className={`w-20 h-20 rounded-[22px] bg-[#00AEEF] flex items-center justify-center mx-auto shadow-xs transition-transform duration-300 ${
+                      isActive ? 'scale-105' : 'group-hover:scale-105'
+                    }`}
+                  >
+                    <motion.div
+                      animate={{ rotate: iconRotateDeg }}
+                      transition={{
+                        duration: 0.85,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="flex items-center justify-center"
+                    >
+                      {renderCardIcon()}
+                    </motion.div>
                   </div>
 
                   {/* Title */}

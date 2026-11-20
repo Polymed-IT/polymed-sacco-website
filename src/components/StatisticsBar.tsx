@@ -28,20 +28,22 @@ const statsData = [
   {
     id: 'members',
     icon: Users,
-    targetNum: 10000,
+    targetNum: 9000,
+    decimals: 0,
     prefix: '',
     suffix: '+',
-    label: '10,000+',
+    label: '9,000+',
     title: 'Members',
     sublabel: 'Growing Together',
   },
   {
     id: 'assets',
     icon: TrendingUp,
-    targetNum: 10,
+    targetNum: 3.5,
+    decimals: 1,
     prefix: 'MWK ',
     suffix: ' Billion+',
-    label: 'MWK 10 Billion+',
+    label: 'MWK 3.5 Billion+',
     title: 'Total Assets',
     sublabel: 'Strong & Growing',
   },
@@ -49,6 +51,7 @@ const statsData = [
     id: 'approval',
     icon: LoanApprovalRateIcon,
     targetNum: 95,
+    decimals: 0,
     prefix: '',
     suffix: '%',
     label: '95%',
@@ -58,17 +61,19 @@ const statsData = [
   {
     id: 'experience',
     icon: Award,
-    targetNum: 20,
+    targetNum: 30,
+    decimals: 0,
     prefix: '',
-    suffix: '+',
-    label: '20+',
+    suffix: '+ Years',
+    label: '30+ Years',
     title: 'Years of Service',
-    sublabel: 'Trusted Since 2003',
+    sublabel: 'Trusted Since 1996',
   },
 ];
 
 interface AnimatedCounterProps {
   targetNum: number;
+  decimals?: number;
   prefix?: string;
   suffix?: string;
   fallbackLabel: string;
@@ -77,6 +82,7 @@ interface AnimatedCounterProps {
 
 const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   targetNum,
+  decimals = 0,
   prefix = '',
   suffix = '',
   fallbackLabel,
@@ -100,7 +106,8 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
       const progress = Math.min(elapsed / duration, 1);
       const easedProgress = easeOutCubic(progress);
 
-      setCount(Math.round(targetNum * easedProgress));
+      const factor = Math.pow(10, decimals);
+      setCount(Math.round(targetNum * easedProgress * factor) / factor);
 
       if (progress < 1) {
         animationFrameId = requestAnimationFrame(step);
@@ -114,12 +121,17 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [cycle, targetNum]);
+  }, [cycle, targetNum, decimals]);
+
+  const formattedCount = count.toLocaleString(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
 
   return (
     <span className="font-extrabold text-[#00AEEF]">
       {prefix}
-      {count.toLocaleString()}
+      {formattedCount}
       {suffix}
     </span>
   );
@@ -163,6 +175,7 @@ export const StatisticsBar: React.FC = () => {
                 <span className="text-xl sm:text-2xl font-extrabold tracking-tight font-heading text-[#071B35]">
                   <AnimatedCounter
                     targetNum={stat.targetNum}
+                    decimals={stat.decimals}
                     prefix={stat.prefix}
                     suffix={stat.suffix}
                     fallbackLabel={stat.label}
