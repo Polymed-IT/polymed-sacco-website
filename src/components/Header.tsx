@@ -11,7 +11,7 @@ interface HeaderProps {
 const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About Us', href: '/about' },
-  { label: 'Downloads', href: '/downloads' },
+  { label: 'Applications', href: '/applications' },
   { label: 'Careers', href: '/careers' },
   { label: 'News', href: '/news' },
   { label: 'Contact Us', href: '/contact' },
@@ -127,7 +127,17 @@ export const Header: React.FC<HeaderProps> = ({
                 const safePath = currentPath || '/';
                 const isActive =
                   safePath === item.href ||
-                  (item.href !== '/' && safePath.startsWith(item.href));
+                  (item.href !== '/' && safePath.startsWith(item.href)) ||
+                  (item.href === '/applications' &&
+                    (safePath.startsWith('/downloads') ||
+                      safePath.startsWith('/membership-application') ||
+                      safePath.startsWith('/kyc') ||
+                      safePath.startsWith('/loan') ||
+                      safePath.startsWith('/apply-loan') ||
+                      safePath.startsWith('/apply-for-a-loan') ||
+                      safePath.startsWith('/mobile-banking') ||
+                      safePath.startsWith('/savings-withdrawal') ||
+                      safePath.startsWith('/member-savings-withdrawal')));
 
                 return (
                   <a
@@ -181,7 +191,17 @@ export const Header: React.FC<HeaderProps> = ({
               const safePath = currentPath || '/';
               const isActive =
                 safePath === item.href ||
-                (item.href !== '/' && safePath.startsWith(item.href));
+                (item.href !== '/' && safePath.startsWith(item.href)) ||
+                (item.href === '/applications' &&
+                  (safePath.startsWith('/downloads') ||
+                    safePath.startsWith('/membership-application') ||
+                    safePath.startsWith('/kyc') ||
+                    safePath.startsWith('/loan') ||
+                    safePath.startsWith('/apply-loan') ||
+                    safePath.startsWith('/apply-for-a-loan') ||
+                    safePath.startsWith('/mobile-banking') ||
+                    safePath.startsWith('/savings-withdrawal') ||
+                    safePath.startsWith('/member-savings-withdrawal')));
 
               return (
                 <a

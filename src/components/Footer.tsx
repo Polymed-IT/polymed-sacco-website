@@ -37,7 +37,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate = (_path: string) => 
               {[
                 { label: 'Home', href: '/' },
                 { label: 'About Us', href: '/about' },
-                { label: 'Downloads', href: '/downloads' },
+                { label: 'Applications', href: '/applications' },
                 { label: 'Careers', href: '/careers' },
                 { label: 'News', href: '/news' },
                 { label: 'Contact Us', href: '/contact' },

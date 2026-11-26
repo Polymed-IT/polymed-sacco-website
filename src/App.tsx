@@ -5,7 +5,7 @@ import { Footer } from './components/Footer';
 
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
-import { DownloadsPage } from './pages/DownloadsPage';
+import { ApplicationsPage } from './pages/ApplicationsPage';
 import { CareersPage } from './pages/CareersPage';
 import { NewsPage } from './pages/NewsPage';
 import { ContactPage } from './pages/ContactPage';
@@ -17,13 +17,15 @@ import { ProductDetailPage } from './pages/ProductDetailPage';
 import { MemberPortalPage } from './pages/MemberPortalPage';
 import { BecomeAMemberPage } from './pages/BecomeAMemberPage';
 import { MembershipApplicationPage } from './pages/MembershipApplicationPage';
-import { ApplyLoanPage } from './pages/ApplyLoanPage';
+import { KycUpdatePage } from './pages/KycUpdatePage';
+import { LoanApplicationPage } from './pages/LoanApplicationPage';
+import { MobileBankingRegistrationPage } from './pages/MobileBankingRegistrationPage';
+import { SavingsWithdrawalPage } from './pages/SavingsWithdrawalPage';
 import { SupportEnquiriesPage } from './pages/SupportEnquiriesPage';
 import { LoanApplicationModal } from './components/LoanApplicationModal';
 import { MemberApplicationModal } from './components/MemberApplicationModal';
 import { FloatingButtons } from './components/FloatingButtons';
 import { AIChatDrawer } from './components/AIChatDrawer';
-import { AnnouncementPopup } from './components/AnnouncementPopup';
 import { StaffAdminPortalPage } from './pages/StaffAdminPortalPage';
 
 export default function App() {
@@ -108,8 +110,15 @@ export default function App() {
             onOpenBecomeMember={() => setIsMemberModalOpen(true)}
           />
         );
+      case '/applications':
       case '/downloads':
-        return <DownloadsPage onNavigate={handleNavigate} />;
+        return (
+          <ApplicationsPage
+            onNavigate={handleNavigate}
+            onOpenBecomeMember={() => setIsMemberModalOpen(true)}
+            onOpenApplyLoan={() => setIsLoanModalOpen(true)}
+          />
+        );
       case '/careers':
         return <CareersPage onNavigate={handleNavigate} />;
       case '/news':
@@ -145,13 +154,29 @@ export default function App() {
             onOpenBecomeMember={() => setIsMemberModalOpen(true)}
           />
         );
+      case '/applications/membership':
       case '/become-a-member/ordinary':
       case '/become-a-member/youth':
       case '/membership-application':
-        return <MembershipApplicationPage />;
+        return <MembershipApplicationPage onNavigate={handleNavigate} />;
+      case '/applications/kyc':
+      case '/kyc':
+      case '/kyc-update':
+        return <KycUpdatePage onNavigate={handleNavigate} />;
+      case '/applications/loan':
+      case '/loan':
+      case '/loan-application':
       case '/apply-loan':
       case '/apply-for-a-loan':
-        return <ApplyLoanPage onNavigate={handleNavigate} />;
+        return <LoanApplicationPage onNavigate={handleNavigate} />;
+      case '/applications/mobile-banking':
+      case '/mobile-banking':
+      case '/mobile-banking-registration':
+        return <MobileBankingRegistrationPage onNavigate={handleNavigate} />;
+      case '/applications/savings-withdrawal':
+      case '/savings-withdrawal':
+      case '/member-savings-withdrawal':
+        return <SavingsWithdrawalPage onNavigate={handleNavigate} />;
       case '/support':
       case '/support-enquiries':
       case '/support-and-enquiries':
@@ -228,7 +253,6 @@ export default function App() {
             onOpenApplyLoan={() => setIsLoanModalOpen(true)}
             onOpenBecomeMember={() => setIsMemberModalOpen(true)}
           />
-          <AnnouncementPopup />
         </>
       )}
     </div>
