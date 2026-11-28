@@ -21,6 +21,7 @@ import { KycUpdatePage } from './pages/KycUpdatePage';
 import { LoanApplicationPage } from './pages/LoanApplicationPage';
 import { MobileBankingRegistrationPage } from './pages/MobileBankingRegistrationPage';
 import { SavingsWithdrawalPage } from './pages/SavingsWithdrawalPage';
+import { LoanCalculatorPage } from './pages/LoanCalculatorPage';
 import { SupportEnquiriesPage } from './pages/SupportEnquiriesPage';
 import { LoanApplicationModal } from './components/LoanApplicationModal';
 import { MemberApplicationModal } from './components/MemberApplicationModal';
@@ -119,6 +120,9 @@ export default function App() {
             onOpenApplyLoan={() => setIsLoanModalOpen(true)}
           />
         );
+      case '/loan-calculator':
+      case '/calculator':
+        return <LoanCalculatorPage onNavigate={handleNavigate} />;
       case '/careers':
         return <CareersPage onNavigate={handleNavigate} />;
       case '/news':

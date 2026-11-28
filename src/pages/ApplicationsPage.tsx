@@ -70,6 +70,27 @@ const APPLICATION_FORMS: ApplicationFormCard[] = [
   },
 ];
 
+const CARDS_ANIMATION_SEQUENCE: Array<{ cardIndex: number; direction: 'forward' | 'reverse' }> = [
+  // Forward: Card 1 -> Card 2 -> Card 3 -> Card 4 -> Card 5 -> Card 6
+  { cardIndex: 0, direction: 'forward' },
+  { cardIndex: 1, direction: 'forward' },
+  { cardIndex: 2, direction: 'forward' },
+  { cardIndex: 3, direction: 'forward' },
+  { cardIndex: 4, direction: 'forward' },
+  { cardIndex: 5, direction: 'forward' },
+  // Reverse: Card 6 -> Card 5 -> Card 4 -> Card 3 -> Card 2 -> Card 1
+  { cardIndex: 5, direction: 'reverse' },
+  { cardIndex: 4, direction: 'reverse' },
+  { cardIndex: 3, direction: 'reverse' },
+  { cardIndex: 2, direction: 'reverse' },
+  { cardIndex: 1, direction: 'reverse' },
+  { cardIndex: 0, direction: 'reverse' },
+];
+
+const CARD_INITIAL_DELAY_MS = 450;
+const CARD_ACTIVE_HOLD_MS = 950;
+const CARD_RETURN_PAUSE_MS = 400;
+
 const APPLY_STEPS = [
   {
     step: 1,
@@ -273,6 +294,56 @@ const HowToApplyOnlineSection: React.FC = () => {
 };
 
 export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({ onNavigate }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [activeCardIndex, setActiveCardIndex] = useState<number | null>(null);
+  const [iconRotations, setIconRotations] = useState<number[]>(() =>
+    Array(APPLICATION_FORMS.length).fill(0)
+  );
+
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setActiveCardIndex(null);
+      setIconRotations(Array(APPLICATION_FORMS.length).fill(0));
+      return;
+    }
+
+    let stepIndex = 0;
+    let phaseTimerId: number | undefined;
+    let isCancelled = false;
+
+    const runStep = () => {
+      if (isCancelled) return;
+      const { cardIndex, direction } = CARDS_ANIMATION_SEQUENCE[stepIndex];
+
+      setActiveCardIndex(cardIndex);
+      setIconRotations((prev) =>
+        prev.map((deg, idx) =>
+          idx === cardIndex ? deg + (direction === 'forward' ? 360 : -360) : deg
+        )
+      );
+
+      phaseTimerId = window.setTimeout(() => {
+        if (isCancelled) return;
+        setActiveCardIndex(null);
+
+        phaseTimerId = window.setTimeout(() => {
+          if (isCancelled) return;
+          stepIndex = (stepIndex + 1) % CARDS_ANIMATION_SEQUENCE.length;
+          runStep();
+        }, CARD_RETURN_PAUSE_MS);
+      }, CARD_ACTIVE_HOLD_MS);
+    };
+
+    const startTimerId = window.setTimeout(runStep, CARD_INITIAL_DELAY_MS);
+
+    return () => {
+      isCancelled = true;
+      window.clearTimeout(startTimerId);
+      if (phaseTimerId !== undefined) {
+        window.clearTimeout(phaseTimerId);
+      }
+    };
+  }, [shouldReduceMotion]);
 
   return (
     <div className="w-full bg-white min-h-screen text-[#071B35] font-sans antialiased">
@@ -368,60 +439,95 @@ export const ApplicationsPage: React.FC<ApplicationsPageProps> = ({ onNavigate }
 
           {/* Row 1: 3 Cards | Row 2: 3 Cards (Equal Height & Width) */}
           <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-5 sm:gap-6">
-            {APPLICATION_FORMS.map((formItem) => (
-              <div
-                key={formItem.id}
-                className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all duration-200 flex flex-col justify-between h-full"
-              >
-                <div className="text-center flex flex-col items-center">
-                  {/* Centred Sky-Blue Rounded-Square Icon Box */}
-                  <div className="w-16 h-16 rounded-[18px] bg-[#00B1F0] text-white flex items-center justify-center mx-auto shadow-xs mb-4">
-                    {renderApplicationCardIcon(formItem.id)}
+            {APPLICATION_FORMS.map((formItem, index) => {
+              const isActive = !shouldReduceMotion && activeCardIndex === index;
+              const iconRotateDeg = shouldReduceMotion ? 0 : (iconRotations[index] ?? 0);
+
+              return (
+                <motion.div
+                  key={formItem.id}
+                  initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  animate={{
+                    opacity: 1,
+                    y: isActive ? -6 : 0,
+                    scale: isActive ? 1.055 : 1,
+                    boxShadow: isActive
+                      ? '0 22px 44px -12px rgba(7, 27, 53, 0.16), 0 10px 22px -8px rgba(0, 174, 239, 0.22)'
+                      : '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
+                  }}
+                  whileHover={shouldReduceMotion ? undefined : { y: isActive ? -6 : -5 }}
+                  transition={{
+                    duration: 0.42,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  style={{ zIndex: isActive ? 20 : 1 }}
+                  className={`group bg-white rounded-2xl p-6 border ${
+                    isActive ? 'border-[#00AEEF]/45' : 'border-slate-200/80'
+                  } transition-colors duration-300 flex flex-col justify-between h-full relative`}
+                >
+                  <div className="text-center flex flex-col items-center">
+                    {/* Centred Sky-Blue Rounded-Square Icon Box */}
+                    <div
+                      className={`w-16 h-16 rounded-[18px] bg-[#00B1F0] text-white flex items-center justify-center mx-auto shadow-xs mb-4 transition-transform duration-300 ${
+                        isActive ? 'scale-105' : 'group-hover:scale-105'
+                      }`}
+                    >
+                      <motion.div
+                        animate={{ rotate: iconRotateDeg }}
+                        transition={{
+                          duration: 0.85,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        className="flex items-center justify-center"
+                      >
+                        {renderApplicationCardIcon(formItem.id)}
+                      </motion.div>
+                    </div>
+
+                    {/* Centred Navy Card Heading */}
+                    <h3 className="text-[18px] sm:text-[19px] font-extrabold text-[#071B35] font-heading leading-snug text-center min-h-[3.25rem] flex items-center justify-center mb-2.5">
+                      {formItem.title}
+                    </h3>
+
+                    {/* Centred Dark Grey/Navy Card Description */}
+                    <p className="text-xs sm:text-[13.5px] text-slate-600 leading-relaxed font-normal text-center">
+                      {formItem.description}
+                    </p>
                   </div>
 
-                  {/* Centred Navy Card Heading */}
-                  <h3 className="text-[18px] sm:text-[19px] font-extrabold text-[#071B35] font-heading leading-snug text-center min-h-[3.25rem] flex items-center justify-center mb-2.5">
-                    {formItem.title}
-                  </h3>
-
-                  {/* Centred Dark Grey/Navy Card Description */}
-                  <p className="text-xs sm:text-[13.5px] text-slate-600 leading-relaxed font-normal text-center">
-                    {formItem.description}
-                  </p>
-                </div>
-
-                {/* Pill-Shaped Apply Now Button Aligned at Bottom */}
-                <div className="mt-6 pt-1">
-                  <button
-                    type="button"
-                    onClick={
-                      formItem.id === 'membership'
-                        ? () => onNavigate?.('/applications/membership')
-                        : formItem.id === 'kyc'
-                        ? () => onNavigate?.('/applications/kyc')
-                        : formItem.id === 'loan'
-                        ? () => onNavigate?.('/applications/loan')
-                        : formItem.id === 'mobile-banking'
-                        ? () => onNavigate?.('/applications/mobile-banking')
-                        : formItem.id === 'savings-withdrawal'
-                        ? () => onNavigate?.('/applications/savings-withdrawal')
-                        : undefined
-                    }
-                    className={`w-full py-2.5 px-5 rounded-full bg-[#00B1F0] hover:bg-[#009cd6] text-white text-sm font-bold text-center transition-colors shadow-xs ${
-                      formItem.id === 'membership' ||
-                      formItem.id === 'kyc' ||
-                      formItem.id === 'loan' ||
-                      formItem.id === 'mobile-banking' ||
-                      formItem.id === 'savings-withdrawal'
-                        ? 'cursor-pointer'
-                        : 'cursor-default'
-                    }`}
-                  >
-                    Apply Now
-                  </button>
-                </div>
-              </div>
-            ))}
+                  {/* Pill-Shaped Apply Now Button Aligned at Bottom */}
+                  <div className="mt-6 pt-1">
+                    <button
+                      type="button"
+                      onClick={
+                        formItem.id === 'membership'
+                          ? () => onNavigate?.('/applications/membership')
+                          : formItem.id === 'kyc'
+                          ? () => onNavigate?.('/applications/kyc')
+                          : formItem.id === 'loan'
+                          ? () => onNavigate?.('/applications/loan')
+                          : formItem.id === 'mobile-banking'
+                          ? () => onNavigate?.('/applications/mobile-banking')
+                          : formItem.id === 'savings-withdrawal'
+                          ? () => onNavigate?.('/applications/savings-withdrawal')
+                          : undefined
+                      }
+                      className={`w-full py-2.5 px-5 rounded-full bg-[#00B1F0] hover:bg-[#009cd6] text-white text-sm font-bold text-center transition-colors shadow-xs ${
+                        formItem.id === 'membership' ||
+                        formItem.id === 'kyc' ||
+                        formItem.id === 'loan' ||
+                        formItem.id === 'mobile-banking' ||
+                        formItem.id === 'savings-withdrawal'
+                          ? 'cursor-pointer'
+                          : 'cursor-default'
+                      }`}
+                    >
+                      Apply Now
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>

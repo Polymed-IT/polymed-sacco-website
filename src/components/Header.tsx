@@ -11,7 +11,8 @@ interface HeaderProps {
 const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About Us', href: '/about' },
-  { label: 'Applications', href: '/applications' },
+  { label: 'Forms', href: '/applications' },
+  { label: 'Loan Calculator', href: '/loan-calculator' },
   { label: 'Careers', href: '/careers' },
   { label: 'News', href: '/news' },
   { label: 'Contact Us', href: '/contact' },
@@ -84,6 +85,9 @@ export const Header: React.FC<HeaderProps> = ({
 
   const handleLinkClick = (href: string, e: React.MouseEvent) => {
     e.preventDefault();
+    if (href === '/loan-calculator') {
+      return;
+    }
     onNavigate(href);
     setIsMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -97,7 +101,7 @@ export const Header: React.FC<HeaderProps> = ({
           isScrolled ? 'py-2.5 shadow-md bg-white/95 backdrop-blur-md' : 'py-3.5 shadow-xs'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-10 flex items-center justify-between gap-4">
           {/* Official Polymed Logo */}
           <a
             href="/"
@@ -120,57 +124,60 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </a>
 
-          {/* Navigation Links & Member Portal Button (Desktop) */}
-          <div className="hidden lg:flex items-center space-x-8 lg:space-x-10 lg:ml-auto lg:pl-16">
-            <nav className="flex items-center space-x-8 lg:space-x-10">
-              {navItems.map((item) => {
-                const safePath = currentPath || '/';
-                const isActive =
-                  safePath === item.href ||
+          {/* Desktop Navigation Links (17px, increased spacing, shifted closer to logo) */}
+          <nav className="hidden xl:flex items-center gap-8 2xl:gap-10 xl:ml-10 2xl:ml-12">
+            {navItems.map((item) => {
+              const safePath = currentPath || '/';
+              const isLoanCalculator = item.href === '/loan-calculator';
+              const isActive =
+                !isLoanCalculator &&
+                (safePath === item.href ||
                   (item.href !== '/' && safePath.startsWith(item.href)) ||
                   (item.href === '/applications' &&
                     (safePath.startsWith('/downloads') ||
                       safePath.startsWith('/membership-application') ||
                       safePath.startsWith('/kyc') ||
-                      safePath.startsWith('/loan') ||
+                      safePath.startsWith('/loan-application') ||
+                      safePath === '/loan' ||
                       safePath.startsWith('/apply-loan') ||
                       safePath.startsWith('/apply-for-a-loan') ||
                       safePath.startsWith('/mobile-banking') ||
                       safePath.startsWith('/savings-withdrawal') ||
-                      safePath.startsWith('/member-savings-withdrawal')));
+                      safePath.startsWith('/member-savings-withdrawal'))));
 
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    onClick={(e) => handleLinkClick(item.href, e)}
-                    className={`text-[16px] lg:text-[17px] font-bold transition-all duration-200 relative py-2 ${
-                      isActive
-                        ? 'text-[#00AEEF]'
-                        : 'text-slate-700 hover:text-[#00AEEF]'
-                    }`}
-                  >
-                    {item.label}
-                    {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-[#00AEEF] rounded-full transition-all duration-300" />
-                    )}
-                  </a>
-                );
-              })}
-            </nav>
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => handleLinkClick(item.href, e)}
+                  className={`text-[17px] font-bold whitespace-nowrap transition-all duration-200 relative py-2 ${
+                    isActive
+                      ? 'text-[#00AEEF]'
+                      : 'text-slate-700 hover:text-[#00AEEF]'
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute bottom-0 left-0 w-full h-[2.5px] bg-[#00AEEF] rounded-full transition-all duration-300" />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
 
-            {/* Member Portal Button */}
+          {/* Member Portal Button (Far Right on Desktop) */}
+          <div className="hidden xl:flex items-center ml-auto pl-6">
             <button
               type="button"
               onClick={() => onNavigate('/login')}
-              className="px-4 py-2 bg-[#00AEEF] hover:bg-[#009cd7] text-white rounded-lg text-sm font-bold flex items-center justify-center shadow-sm transition-all duration-200 cursor-pointer flex-shrink-0 ml-1"
+              className="px-4 py-2 bg-[#00AEEF] hover:bg-[#009cd7] text-white rounded-lg text-sm font-bold whitespace-nowrap flex items-center justify-center shadow-sm transition-all duration-200 cursor-pointer flex-shrink-0"
             >
               <span>Member Portal</span>
             </button>
           </div>
 
-          {/* Mobile Hamburger Toggle Button */}
-          <div className="flex lg:hidden justify-end">
+          {/* Mobile & Tablet Hamburger Toggle Button (< 1280px) */}
+          <div className="flex xl:hidden justify-end">
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -183,25 +190,28 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile & Tablet Menu Drawer (< 1280px) */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[60px] bg-white border-b border-slate-200 shadow-2xl z-50 animate-in slide-in-from-top-2 duration-200 max-h-[calc(100vh-60px)] overflow-y-auto">
+        <div className="xl:hidden fixed inset-x-0 top-[60px] bg-white border-b border-slate-200 shadow-2xl z-50 animate-in slide-in-from-top-2 duration-200 max-h-[calc(100vh-60px)] overflow-y-auto">
           <div className="max-w-7xl mx-auto px-5 py-4 flex flex-col space-y-1.5">
             {navItems.map((item) => {
               const safePath = currentPath || '/';
+              const isLoanCalculator = item.href === '/loan-calculator';
               const isActive =
-                safePath === item.href ||
-                (item.href !== '/' && safePath.startsWith(item.href)) ||
-                (item.href === '/applications' &&
-                  (safePath.startsWith('/downloads') ||
-                    safePath.startsWith('/membership-application') ||
-                    safePath.startsWith('/kyc') ||
-                    safePath.startsWith('/loan') ||
-                    safePath.startsWith('/apply-loan') ||
-                    safePath.startsWith('/apply-for-a-loan') ||
-                    safePath.startsWith('/mobile-banking') ||
-                    safePath.startsWith('/savings-withdrawal') ||
-                    safePath.startsWith('/member-savings-withdrawal')));
+                !isLoanCalculator &&
+                (safePath === item.href ||
+                  (item.href !== '/' && safePath.startsWith(item.href)) ||
+                  (item.href === '/applications' &&
+                    (safePath.startsWith('/downloads') ||
+                      safePath.startsWith('/membership-application') ||
+                      safePath.startsWith('/kyc') ||
+                      safePath.startsWith('/loan-application') ||
+                      safePath === '/loan' ||
+                      safePath.startsWith('/apply-loan') ||
+                      safePath.startsWith('/apply-for-a-loan') ||
+                      safePath.startsWith('/mobile-banking') ||
+                      safePath.startsWith('/savings-withdrawal') ||
+                      safePath.startsWith('/member-savings-withdrawal'))));
 
               return (
                 <a
