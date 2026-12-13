@@ -12,6 +12,7 @@ import {
   IdCard,
   Smartphone,
 } from 'lucide-react';
+import { StepConnectorLine } from '../components/StepConnectorLine';
 
 export interface ApplicationsPageProps {
   onNavigate?: (path: string) => void;
@@ -185,27 +186,9 @@ const HowToApplyOnlineSection: React.FC = () => {
         <div className="w-16 h-1 bg-[#00A2F5] mx-auto rounded-full mt-2.5" />
       </div>
 
-      {/* 4 Horizontal Steps Connected by Dashed Sky-Blue Line */}
+      {/* 4 Horizontal Steps Connected by Animated Dashed Cyan Line */}
       <div className="relative max-w-6xl mx-auto">
-        {/* Desktop Horizontal Dashed Connector Line (centered on 116px icon square) */}
-        <svg
-          aria-hidden="true"
-          className="hidden lg:block absolute top-[58px] left-[12.5%] w-[75%] h-[4px] -translate-y-1/2 z-0 pointer-events-none"
-          preserveAspectRatio="none"
-          viewBox="0 0 900 4"
-          fill="none"
-        >
-          <line
-            x1="0"
-            y1="2"
-            x2="900"
-            y2="2"
-            stroke="#00A2F5"
-            strokeWidth="3"
-            strokeDasharray="6 6"
-            strokeLinecap="round"
-          />
-        </svg>
+        <StepConnectorLine />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 relative z-10">
           {APPLY_STEPS.map((item, idx) => {

@@ -10,6 +10,7 @@ import { CareersPage } from './pages/CareersPage';
 import { NewsPage } from './pages/NewsPage';
 import { ContactPage } from './pages/ContactPage';
 import { SavingsPage } from './pages/SavingsPage';
+import { LoanProductsPage } from './pages/LoanProductsPage';
 import { WelfareFundPage } from './pages/WelfareFundPage';
 import { DigitalServicesPage } from './pages/DigitalServicesPage';
 import { SharesInvestmentsPage } from './pages/SharesInvestmentsPage';
@@ -130,23 +131,28 @@ export default function App() {
       case '/contact':
         return <ContactPage onNavigate={handleNavigate} />;
       case '/savings':
-        return <SavingsPage />;
+      case '/account-types':
+        return <SavingsPage onNavigate={handleNavigate} />;
+      case '/loan-products':
+      case '/loans':
+        return <LoanProductsPage onNavigate={handleNavigate} />;
       case '/welfare':
       case '/welfare-fund':
       case '/funeral-cover':
-        return <WelfareFundPage />;
+        return <WelfareFundPage onNavigate={handleNavigate} />;
       case '/digital-services':
-        return <DigitalServicesPage />;
+        return <DigitalServicesPage onNavigate={handleNavigate} />;
       case '/shares':
       case '/shares-investments':
       case '/shares-and-investments':
       case '/investments':
       case '/membership':
-        return <SharesInvestmentsPage />;
+        return <SharesInvestmentsPage onNavigate={handleNavigate} />;
       case '/product':
       case '/product-detail':
       case '/education-savings':
-        return <ProductDetailPage />;
+      case '/financial-coaching':
+        return <ProductDetailPage onNavigate={handleNavigate} />;
       case '/portal':
       case '/member-portal':
       case '/login':

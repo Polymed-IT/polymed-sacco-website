@@ -10,8 +10,8 @@ interface ProductsSectionProps {
 export const productsData: ProductCard[] = [
   {
     id: 'savings',
-    route: '/savings',
-    title: 'Savings Accounts',
+    route: '/account-types',
+    title: 'Account Types',
     description: 'Secure your future with flexible savings plans crafted to help you grow your wealth and achieve all your goals.',
     icon: 'piggy',
   },
@@ -24,15 +24,15 @@ export const productsData: ProductCard[] = [
   },
   {
     id: 'membership',
-    route: '/membership',
+    route: '/shares-investments',
     title: 'Shares & Investments',
     description: 'Build wealth through active member ownership while earning competitive annual dividends on your investment.',
     icon: 'shares',
   },
   {
     id: 'education-savings',
-    route: '/education-savings',
-    title: 'Education Savings',
+    route: '/financial-coaching',
+    title: 'Financial Coaching',
     description: "Plan ahead for your family's bright future by saving systematically for school and higher education fees.",
     icon: 'education',
   },

@@ -25,6 +25,7 @@ import {
   Home,
 } from 'lucide-react';
 import { VacancyItem, formatClosingDateDisplay } from '../data/mockVacancies';
+import { StepConnectorLine } from '../components/StepConnectorLine';
 
 type ApplicationPhase = 'phase1' | 'phase2' | 'phase3' | 'phase4';
 
@@ -387,27 +388,9 @@ const RecruitmentProcessSection: React.FC = () => {
           <div className="w-16 h-1.5 bg-[#00B1F0] mx-auto rounded-full mt-3" />
         </div>
 
-        {/* Sequential Recruitment Steps Connected by Dashed Sky-Blue Line */}
+        {/* Sequential Recruitment Steps Connected by Animated Dashed Sky-Blue Line */}
         <div className="relative">
-          {/* Desktop Horizontal Dashed Connector Line (centered on 116px icon square) */}
-          <svg
-            aria-hidden="true"
-            className="hidden lg:block absolute top-[58px] left-[12.5%] w-[75%] h-[4px] -translate-y-1/2 z-0 pointer-events-none"
-            preserveAspectRatio="none"
-            viewBox="0 0 900 4"
-            fill="none"
-          >
-            <line
-              x1="0"
-              y1="2"
-              x2="900"
-              y2="2"
-              stroke="#00B1F0"
-              strokeWidth="2.5"
-              strokeDasharray="7 7"
-              strokeLinecap="round"
-            />
-          </svg>
+          <StepConnectorLine />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 relative z-10">
             {RECRUITMENT_STEPS.map((item, idx) => {
