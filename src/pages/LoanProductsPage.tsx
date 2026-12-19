@@ -30,25 +30,51 @@ const LoanTabIcon: React.FC<{ sectionId: string }> = ({ sectionId }) => {
 
 export const LoanProductsPage: React.FC<LoanProductsPageProps> = ({ onNavigate }) => {
   const [activeTabId, setActiveTabId] = useState<string>(LOAN_CATEGORY_SECTIONS[0].id);
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const activeSection =
     LOAN_CATEGORY_SECTIONS.find((section) => section.id === activeTabId) ??
     LOAN_CATEGORY_SECTIONS[0];
 
+  const handleSelectTab = (tabId: string) => {
+    setActiveTabId(tabId);
+    setExpandedCardId(null);
+  };
+
+  const toggleCardDetails = (id: string) => {
+    setExpandedCardId((prev) => (prev === id ? null : id));
+  };
+
   const renderInfoBars = (bars: InfoBarItem[]) => (
     <div className="space-y-2 w-full">
       {bars.map((bar) => (
         <div
           key={bar.label}
-          className="w-full rounded-lg bg-[#E8F3FD] px-3.5 py-2 flex items-start justify-between gap-2.5 text-xs sm:text-[13px]"
+          className="w-full rounded-lg bg-[#E8F3FD] px-3 py-2 flex items-start justify-between gap-2 text-xs"
         >
           <span className="font-bold text-[#071B35] text-left sm:shrink-0 leading-snug">
             {bar.label}
           </span>
-          <span className="font-semibold text-[#071B35] text-right tabular-nums leading-snug">
+          <span className="font-semibold text-[#071B35] text-right tabular-nums leading-snug whitespace-pre-line">
             {bar.value}
           </span>
+        </div>
+      ))}
+    </div>
+  );
+
+  const renderExpandedBars = (bars: InfoBarItem[]) => (
+    <div className="space-y-2 w-full pt-2">
+      {bars.map((bar) => (
+        <div
+          key={bar.label}
+          className="w-full rounded-lg bg-[#E8F3FD] px-3 py-2 text-xs text-left leading-snug"
+        >
+          <div className="font-bold text-[#071B35]">{bar.label}</div>
+          <div className="mt-0.5 font-semibold text-[#071B35] tabular-nums whitespace-pre-line">
+            {bar.value}
+          </div>
         </div>
       ))}
     </div>
@@ -89,7 +115,7 @@ export const LoanProductsPage: React.FC<LoanProductsPageProps> = ({ onNavigate }
                     type="button"
                     role="tab"
                     aria-selected={isSelected}
-                    onClick={() => setActiveTabId(section.id)}
+                    onClick={() => handleSelectTab(section.id)}
                     className={`w-full rounded-xl md:rounded-full px-4 py-3 text-xs sm:text-sm lg:text-[15px] font-bold transition-colors duration-200 cursor-pointer flex items-center justify-center gap-2.5 text-center whitespace-nowrap ${
                       isSelected
                         ? 'bg-[#00B1F0] text-white shadow-xs'
@@ -132,48 +158,94 @@ export const LoanProductsPage: React.FC<LoanProductsPageProps> = ({ onNavigate }
               </div>
 
               {/* Responsive 3-Column Loan Cards Directly Below the Description Box */}
-              <div className="mt-6 sm:mt-7 flex flex-wrap justify-center items-stretch gap-5 sm:gap-6">
-                {activeSection.loans.map((loan) => (
-                  <article
-                    key={loan.id}
-                    className="w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] bg-white rounded-2xl border border-[#D8ECF9] shadow-xs p-6 flex flex-col relative overflow-hidden transition-shadow duration-200 hover:shadow-md"
-                  >
-                    {loan.isPopular && (
-                      <span className="absolute top-0 right-0 bg-[#00B1F0] text-white text-xs font-bold px-3.5 py-1 rounded-bl-xl select-none">
-                        Popular
-                      </span>
-                    )}
+              <div
+                className={`mt-6 sm:mt-7 flex flex-wrap justify-center gap-5 sm:gap-6 ${
+                  expandedCardId ? 'items-start' : 'items-stretch'
+                }`}
+              >
+                {activeSection.loans.map((loan) => {
+                  const hasExpandedDetails =
+                    Array.isArray(loan.expandedBars) && loan.expandedBars.length > 0;
+                  const isExpanded = expandedCardId === loan.id;
 
-                    {/* Prominent Centred Numbered Label (01..09) in Sky Blue */}
-                    <div className="mb-3 text-center">
-                      <span className="inline-block text-3xl sm:text-[34px] font-black font-heading tracking-tight text-[#00B1F0] tabular-nums leading-none">
-                        {loan.number}
-                      </span>
-                    </div>
+                  return (
+                    <article
+                      key={loan.id}
+                      className="w-full md:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] bg-white rounded-2xl border border-[#D8ECF9] shadow-xs p-6 flex flex-col relative overflow-hidden transition-shadow duration-200 hover:shadow-md"
+                    >
+                      {loan.isPopular && (
+                        <span className="absolute top-0 right-0 bg-[#00B1F0] text-white text-xs font-bold px-3.5 py-1 rounded-bl-xl select-none">
+                          Popular
+                        </span>
+                      )}
 
-                    {/* Centred Loan Name & Description */}
-                    <h3 className="text-lg sm:text-[19px] font-black text-[#071B35] font-heading tracking-tight leading-snug text-center">
-                      {loan.title}
-                    </h3>
-                    <p className="mt-2 mb-5 text-[13.5px] text-slate-600 leading-[21px] text-center">
-                      {loan.description}
-                    </p>
+                      {/* Prominent Centred Numbered Label (01..12) in Sky Blue */}
+                      <div className="mb-3 text-center">
+                        <span className="inline-block text-3xl sm:text-[34px] font-black font-heading tracking-tight text-[#00B1F0] tabular-nums leading-none">
+                          {loan.number}
+                        </span>
+                      </div>
 
-                    {/* Two Pale-Blue Information Bars + Full-Width Cyan Apply Now Button */}
-                    <div className="mt-auto w-full">
-                      {renderInfoBars(loan.bars)}
+                      {/* Centred Loan Name & Description */}
+                      <h3 className="text-lg sm:text-[19px] font-black text-[#071B35] font-heading tracking-tight leading-snug text-center">
+                        {loan.title}
+                      </h3>
+                      <p className="mt-2 mb-5 text-[13.5px] text-slate-600 leading-[21px] text-center">
+                        {loan.description}
+                      </p>
 
-                      {/* Apply Now Button — Intentionally inactive until SACCO application system is connected */}
-                      <button
-                        type="button"
-                        onClick={() => {}}
-                        className="mt-4 w-full rounded-full bg-[#00B1F0] hover:bg-[#009bd3] active:bg-[#0089bf] text-white font-bold text-sm py-2.5 px-5 flex items-center justify-center transition-colors duration-200 cursor-pointer"
-                      >
-                        Apply Now
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                      {/* Two Pale-Blue Information Bars + Optional Details + Full-Width Cyan Apply Now Button */}
+                      <div className="mt-auto w-full">
+                        {renderInfoBars(loan.bars)}
+
+                        {hasExpandedDetails && loan.expandedBars && (
+                          <>
+                            <AnimatePresence initial={false}>
+                              {isExpanded && (
+                                <motion.div
+                                  key={`${loan.id}-expanded`}
+                                  initial={
+                                    shouldReduceMotion
+                                      ? { opacity: 1 }
+                                      : { height: 0, opacity: 0 }
+                                  }
+                                  animate={{ height: 'auto', opacity: 1 }}
+                                  exit={
+                                    shouldReduceMotion
+                                      ? { opacity: 0 }
+                                      : { height: 0, opacity: 0 }
+                                  }
+                                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                  className="overflow-hidden"
+                                >
+                                  {renderExpandedBars(loan.expandedBars)}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+
+                            <button
+                              type="button"
+                              onClick={() => toggleCardDetails(loan.id)}
+                              aria-expanded={isExpanded}
+                              className="mt-2 w-full text-center text-xs font-bold text-[#008CFF] hover:text-[#0070cc] transition-colors cursor-pointer"
+                            >
+                              {isExpanded ? 'Hide Details' : 'View Details'}
+                            </button>
+                          </>
+                        )}
+
+                        {/* Apply Now Button — Intentionally inactive until SACCO application system is connected */}
+                        <button
+                          type="button"
+                          onClick={() => {}}
+                          className="mt-4 w-full rounded-full bg-[#00B1F0] hover:bg-[#009bd3] active:bg-[#0089bf] text-white font-bold text-sm py-2.5 px-5 flex items-center justify-center transition-colors duration-200 cursor-pointer"
+                        >
+                          Apply Now
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             </motion.div>
           </AnimatePresence>

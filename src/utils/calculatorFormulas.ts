@@ -227,7 +227,7 @@ export interface LoanCalculationResult {
 }
 
 export const FIXED_CRB_FEE_MWK = 1500;
-export const LOAN_INTEREST_RATE_OPTIONS = [48, 54, 60] as const;
+export const LOAN_INTEREST_RATE_OPTIONS = [3, 4.5, 5, 10, 20] as const;
 
 export function calculateInsurance(loanAmount: number, repaymentMonths: number): number {
   if (repaymentMonths >= 1 && repaymentMonths <= 11) {

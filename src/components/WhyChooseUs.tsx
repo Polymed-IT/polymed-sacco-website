@@ -1,6 +1,15 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { CalendarCheck, Coins, Users } from 'lucide-react';
+import { CalendarCheck, Users } from 'lucide-react';
+
+const MwkIcon: React.FC<{ className?: string }> = () => (
+  <span
+    className="font-heading font-black text-[13px] sm:text-sm xl:text-[15px] tracking-tight text-white leading-none select-none"
+    aria-hidden="true"
+  >
+    MWK
+  </span>
+);
 
 interface FeatureItem {
   title: string;
@@ -14,7 +23,7 @@ const features: FeatureItem[] = [
   },
   {
     title: 'Affordable Loan Products',
-    icon: Coins,
+    icon: MwkIcon,
   },
   {
     title: 'Member-Focused',

@@ -19,13 +19,13 @@ export const BOARD_CHAIRPERSON: DirectorProfile = {
 export const BOARD_OFFICE_BEARERS: DirectorProfile[] = [
   {
     id: 'vice-chairperson',
-    name: 'Sylvia Chiroma',
+    name: 'Sylivia Chisama',
     position: 'Vice Chairperson',
     image: undefined,
   },
   {
     id: 'treasurer',
-    name: 'Henry Chitsulo',
+    name: 'Henry Chiphaka',
     position: 'Treasurer',
     image: undefined,
   },
@@ -40,13 +40,13 @@ export const BOARD_OFFICE_BEARERS: DirectorProfile[] = [
 export const BOARD_MEMBERS: DirectorProfile[] = [
   {
     id: 'board-member-1',
-    name: 'Linduwe Tilika',
+    name: 'Lindiwe Tilika',
     position: 'Board Member',
     image: undefined,
   },
   {
     id: 'board-member-2',
-    name: 'Gloria Chitsulo',
+    name: 'Memory Banda',
     position: 'Board Member',
     image: undefined,
   },
@@ -179,7 +179,7 @@ export const BoardOfDirectorsSection: React.FC = () => {
               fill="none"
               aria-hidden="true"
             >
-              {/* Straight vertical line from Samson Kalulu (500) directly to Henry Chitsulo (500) */}
+              {/* Straight vertical line from Samson Kalulu (500) directly to Henry Chiphaka (500) */}
               <path
                 d="M 500 0 L 500 50"
                 stroke="#00B1F0"
@@ -201,7 +201,7 @@ export const BoardOfDirectorsSection: React.FC = () => {
 
           {/* LEVEL 2: THREE BOARD OFFICE BEARERS (SYMMETRIC 20%, 50%, 80%) */}
           <div className="relative w-full h-[212px] lg:h-[246px]">
-            {/* 1. Sylvia Chiroma – Vice Chairperson (20%) */}
+            {/* 1. Sylivia Chisama – Vice Chairperson (20%) */}
             <div className="absolute left-[20%] -translate-x-1/2 top-0">
               <DirectorProfileCard
                 director={BOARD_OFFICE_BEARERS[0]}
@@ -210,7 +210,7 @@ export const BoardOfDirectorsSection: React.FC = () => {
               />
             </div>
 
-            {/* 2. Henry Chitsulo – Treasurer (50%) */}
+            {/* 2. Henry Chiphaka – Treasurer (50%) */}
             <div className="absolute left-1/2 -translate-x-1/2 top-0">
               <DirectorProfileCard
                 director={BOARD_OFFICE_BEARERS[1]}
@@ -234,7 +234,7 @@ export const BoardOfDirectorsSection: React.FC = () => {
 
           {/* LEVEL 3: THREE BOARD MEMBERS (CENTRED & ALIGNED AT 20%, 50%, 80%) */}
           <div className="relative w-full h-[212px] lg:h-[246px]">
-            {/* 1. Linduwe Tilika (20%) */}
+            {/* 1. Lindiwe Tilika (20%) */}
             <div className="absolute left-[20%] -translate-x-1/2 top-0">
               <DirectorProfileCard
                 director={BOARD_MEMBERS[0]}
@@ -242,7 +242,7 @@ export const BoardOfDirectorsSection: React.FC = () => {
               />
             </div>
 
-            {/* 2. Gloria Chitsulo (50%) */}
+            {/* 2. Memory Banda (50%) */}
             <div className="absolute left-1/2 -translate-x-1/2 top-0">
               <DirectorProfileCard
                 director={BOARD_MEMBERS[1]}

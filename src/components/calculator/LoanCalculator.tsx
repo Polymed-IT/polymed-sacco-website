@@ -75,7 +75,7 @@ export function validateLoanCalculatorState(
     errors.repaymentPeriod = 'Please enter a whole number between 1 and 60 months.';
   }
 
-  // 3. Interest Rate (%): 48, 54, 60
+  // 3. Interest Rate (%): 3, 4.5, 5, 10, 20
   const parsedRate = parseNumericField(state.interestRate);
   if (parsedRate === null || state.interestRate === '') {
     errors.interestRate = 'Please select an interest rate.';

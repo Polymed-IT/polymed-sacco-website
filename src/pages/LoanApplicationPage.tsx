@@ -189,11 +189,7 @@ const INITIAL_LOAN_FORM_STATE: LoanFormState = {
   shares: '',
   savings: '',
   fixedSavings: '',
-  existingLoans: [
-    { id: 'ex-loan-1', type: '', amount: '', balance: '' },
-    { id: 'ex-loan-2', type: '', amount: '', balance: '' },
-    { id: 'ex-loan-3', type: '', amount: '', balance: '' },
-  ],
+  existingLoans: [],
 
   appliedLoanType: '',
   appliedLoanAmount: '',
@@ -645,10 +641,7 @@ export const LoanApplicationPage: React.FC<LoanApplicationPageProps> = ({ onNavi
         if (startDateError) errors.employmentStartDate = startDateError;
       }
     } else if (step === 3) {
-      if (formData.selectedLoanTypes.length === 0) {
-        errors.selectedLoanTypes = 'Please select at least one Loan Type under A. Loans Information.';
-      }
-      // Sections B and C are completely OPTIONAL per specification.
+      // Sections A (read-only info), B and C are optional / non-blocking.
       // Validate Maturity Date format only if user actually entered a value.
       if (formData.maturityDate.trim()) {
         const maturityError = validateDateDDMMYYYY(formData.maturityDate, 'Maturity Date', {
@@ -831,25 +824,22 @@ export const LoanApplicationPage: React.FC<LoanApplicationPageProps> = ({ onNavi
     }
   };
 
-  // Toggle Loan Types (Section 3A)
-  const toggleLoanType = (label: string) => {
-    setFormData((prev) => {
-      const exists = prev.selectedLoanTypes.includes(label);
-      const next = exists
-        ? prev.selectedLoanTypes.filter((item) => item !== label)
-        : [...prev.selectedLoanTypes, label];
-      return { ...prev, selectedLoanTypes: next };
-    });
-    if (stepErrors.selectedLoanTypes) {
-      setStepErrors((prev) => {
-        const next = { ...prev };
-        delete next.selectedLoanTypes;
-        return next;
-      });
-    }
+  // Existing Loans Management (Section 3B)
+  const addExistingLoan = () => {
+    setFormData((prev) => ({
+      ...prev,
+      existingLoans: [
+        ...prev.existingLoans,
+        {
+          id: `ex-loan-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          type: '',
+          amount: '',
+          balance: '',
+        },
+      ],
+    }));
   };
 
-  // Existing Loans Management (Section 3B)
   const updateExistingLoan = (
     id: string,
     field: keyof Omit<ExistingLoanRow, 'id'>,
@@ -860,6 +850,13 @@ export const LoanApplicationPage: React.FC<LoanApplicationPageProps> = ({ onNavi
       existingLoans: prev.existingLoans.map((row) =>
         row.id === id ? { ...row, [field]: value } : row
       ),
+    }));
+  };
+
+  const removeExistingLoan = (id: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      existingLoans: prev.existingLoans.filter((row) => row.id !== id),
     }));
   };
 
@@ -2087,41 +2084,29 @@ export const LoanApplicationPage: React.FC<LoanApplicationPageProps> = ({ onNavi
               {/* ==================== STEP 3: LOAN DETAILS ==================== */}
               {currentStep === 3 && (
                 <div className="p-4 sm:p-6 space-y-6">
-                  {/* A. Loans Information */}
+                  {/* A. Loans Information (Read-only) */}
                   <div className="border border-[#CBE0F5] rounded-xl overflow-hidden">
                     <div className="bg-[#CCE5FA] px-4 py-2 text-sm sm:text-base font-extrabold text-[#071B35]">
                       A. Loans Information
                     </div>
-                    <div className="p-3 sm:p-4 space-y-3">
-                      <p className="text-xs sm:text-[13px] font-bold text-[#071B35]">
-                        Select Loan Type(s) <span className="text-red-500">*</span>{' '}
-                        <span className="font-medium text-slate-600">
-                          (You may choose one or more)
-                        </span>
-                      </p>
-
+                    <div className="p-3 sm:p-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                         {LOAN_INFO_OPTIONS.map((option) => {
-                          const isChecked = formData.selectedLoanTypes.includes(option);
+                          const [loanName, interestRate] = option.split(' at ');
                           return (
-                            <label
+                            <div
                               key={option}
-                              className={`flex items-center gap-2.5 px-3 py-2 rounded-lg border cursor-pointer transition-colors select-none ${
-                                isChecked
-                                  ? 'bg-[#D9ECFD] border-[#008CFF] text-[#071B35]'
-                                  : 'bg-[#E9F3FC] border-[#D3E6F9] hover:border-[#8FC0EB] text-[#071B35]'
-                              }`}
+                              className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border bg-[#E9F3FC] border-[#D3E6F9] text-[#071B35]"
                             >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={() => toggleLoanType(option)}
-                                className="w-4 h-4 rounded border-slate-400 accent-[#008CFF] cursor-pointer shrink-0"
-                              />
                               <span className="text-xs sm:text-[13px] font-bold leading-snug">
-                                {option}
+                                {loanName}
                               </span>
-                            </label>
+                              {interestRate && (
+                                <span className="text-xs sm:text-[13px] font-extrabold text-[#007BFF] tabular-nums shrink-0 leading-snug">
+                                  {interestRate}
+                                </span>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
@@ -2192,78 +2177,120 @@ export const LoanApplicationPage: React.FC<LoanApplicationPageProps> = ({ onNavi
                       </div>
 
                       {/* Subheader: Existing Loans (if any) */}
-                      <div className="bg-[#D4EAFB] px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-extrabold text-[#071B35]">
-                        Existing Loans (if any)
+                      <div className="bg-[#D4EAFB] px-3 py-1.5 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span className="text-xs sm:text-[13px] font-extrabold text-[#071B35]">
+                          Existing Loans (if any)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={addExistingLoan}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#008CFF] hover:bg-[#007BFF] text-white text-xs font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
+                        >
+                          <PlusCircle className="w-3.5 h-3.5" />
+                          <span>Add Existing Loan</span>
+                        </button>
                       </div>
 
-                      {/* 3 Existing Loan Rows */}
-                      <div className="space-y-1.5">
-                        {formData.existingLoans.map((loanRow, idx) => (
-                          <div
-                            key={loanRow.id}
-                            className={`grid grid-cols-1 lg:grid-cols-12 gap-3 px-2.5 py-2 rounded-lg items-center ${
-                              idx % 2 === 0 ? 'bg-white' : 'bg-[#F1F6FC]'
-                            }`}
-                          >
-                            <div className="lg:col-span-1 text-xs sm:text-[13px] font-extrabold text-[#071B35]">
-                              Loan {idx + 1}
-                            </div>
+                      {/* Dynamic Existing Loan Rows */}
+                      {formData.existingLoans.length > 0 && (
+                        <div className="space-y-1.5">
+                          {formData.existingLoans.map((loanRow, idx) => (
+                            <div
+                              key={loanRow.id}
+                              className={`grid grid-cols-1 lg:grid-cols-12 gap-3 px-2.5 py-2 rounded-lg items-center ${
+                                idx % 2 === 0 ? 'bg-white' : 'bg-[#F1F6FC]'
+                              }`}
+                            >
+                              <div className="lg:col-span-1 text-xs sm:text-[13px] font-extrabold text-[#071B35]">
+                                Loan {idx + 1}
+                              </div>
 
-                            <div className="lg:col-span-4 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                              <label className="sm:w-14 text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0">
-                                Type
-                              </label>
-                              <span className="hidden sm:inline font-bold text-slate-600">:</span>
-                              <select
-                                value={loanRow.type}
-                                onChange={(e) =>
-                                  updateExistingLoan(loanRow.id, 'type', e.target.value)
-                                }
-                                className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
-                              >
-                                <option value="">Select loan type</option>
-                                {LOAN_TYPE_DROPDOWN_OPTIONS.map((t) => (
-                                  <option key={t} value={t}>
-                                    {t}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
+                              <div className="lg:col-span-4 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+                                <label
+                                  htmlFor={`existing-loan-type-${loanRow.id}`}
+                                  className="sm:w-20 lg:w-auto whitespace-nowrap text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0"
+                                >
+                                  Loan Type
+                                </label>
+                                <span className="hidden sm:inline font-bold text-slate-600">:</span>
+                                <select
+                                  id={`existing-loan-type-${loanRow.id}`}
+                                  value={loanRow.type}
+                                  onChange={(e) =>
+                                    updateExistingLoan(loanRow.id, 'type', e.target.value)
+                                  }
+                                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
+                                >
+                                  <option value="">Select loan type</option>
+                                  {LOAN_TYPE_DROPDOWN_OPTIONS.map((t) => (
+                                    <option key={t} value={t}>
+                                      {t}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
 
-                            <div className="lg:col-span-3 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                              <label className="sm:w-16 text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0">
-                                Amount
-                              </label>
-                              <span className="hidden sm:inline font-bold text-slate-600">:</span>
-                              <input
-                                type="text"
-                                value={loanRow.amount}
-                                onChange={(e) =>
-                                  updateExistingLoan(loanRow.id, 'amount', e.target.value)
-                                }
-                                placeholder="Enter amount"
-                                className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
-                              />
-                            </div>
+                              <div className="lg:col-span-3 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+                                <label
+                                  htmlFor={`existing-loan-amount-${loanRow.id}`}
+                                  className="sm:w-16 text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0"
+                                >
+                                  Amount
+                                </label>
+                                <span className="hidden sm:inline font-bold text-slate-600">:</span>
+                                <input
+                                  id={`existing-loan-amount-${loanRow.id}`}
+                                  type="number"
+                                  inputMode="decimal"
+                                  min="0"
+                                  step="any"
+                                  value={loanRow.amount}
+                                  onChange={(e) =>
+                                    updateExistingLoan(loanRow.id, 'amount', e.target.value)
+                                  }
+                                  placeholder="Enter amount"
+                                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
+                                />
+                              </div>
 
-                            <div className="lg:col-span-4 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                              <label className="sm:w-16 text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0">
-                                Balance
-                              </label>
-                              <span className="hidden sm:inline font-bold text-slate-600">:</span>
-                              <input
-                                type="text"
-                                value={loanRow.balance}
-                                onChange={(e) =>
-                                  updateExistingLoan(loanRow.id, 'balance', e.target.value)
-                                }
-                                placeholder="Enter balance"
-                                className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
-                              />
+                              <div className="lg:col-span-3 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
+                                <label
+                                  htmlFor={`existing-loan-balance-${loanRow.id}`}
+                                  className="sm:w-16 text-xs sm:text-[13px] font-bold text-[#071B35] shrink-0"
+                                >
+                                  Balance
+                                </label>
+                                <span className="hidden sm:inline font-bold text-slate-600">:</span>
+                                <input
+                                  id={`existing-loan-balance-${loanRow.id}`}
+                                  type="number"
+                                  inputMode="decimal"
+                                  min="0"
+                                  step="any"
+                                  value={loanRow.balance}
+                                  onChange={(e) =>
+                                    updateExistingLoan(loanRow.id, 'balance', e.target.value)
+                                  }
+                                  placeholder="Enter balance"
+                                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#8FC0EB] text-xs sm:text-sm bg-white focus:outline-none focus:border-[#008CFF] focus:ring-2 focus:ring-[#008CFF]/25"
+                                />
+                              </div>
+
+                              <div className="lg:col-span-1 flex justify-end">
+                                <button
+                                  type="button"
+                                  onClick={() => removeExistingLoan(loanRow.id)}
+                                  aria-label={`Delete existing loan ${idx + 1}`}
+                                  className="inline-flex items-center justify-center gap-1.5 px-3 lg:px-0 lg:w-8 h-8 rounded-lg border border-rose-300 text-rose-500 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer shrink-0"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  <span className="lg:hidden">Delete</span>
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                      </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 

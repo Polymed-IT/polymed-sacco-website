@@ -6,11 +6,10 @@ import {
   FileText,
   CloudUpload,
   CheckCircle2,
-  Users,
-  HandCoins,
-  BanknoteArrowDown,
+  UserPlus,
   IdCard,
   Smartphone,
+  Globe,
 } from 'lucide-react';
 import { StepConnectorLine } from '../components/StepConnectorLine';
 
@@ -119,46 +118,37 @@ const APPLY_STEPS = [
   },
 ];
 
-const InternetBankingLaptopIcon: React.FC<{ className?: string }> = ({
-  className = 'w-8 h-8 text-white',
-}) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.1"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-    aria-hidden="true"
-  >
-    {/* Laptop Screen */}
-    <rect x="3" y="4" width="18" height="12" rx="2" />
-    {/* Laptop Base */}
-    <path d="M2 19h20" />
-    {/* Banking Symbol Inside Screen (Pediment + Columns) */}
-    <path d="M8.5 9.5L12 7.5l3.5 2H8.5z" />
-    <path d="M9.5 9.5v3" />
-    <path d="M12 9.5v3" />
-    <path d="M14.5 9.5v3" />
-    <path d="M8.5 13h7" />
-  </svg>
-);
-
 const renderApplicationCardIcon = (id: ApplicationFormCard['id']) => {
   switch (id) {
     case 'membership':
-      return <Users className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
+      return <UserPlus className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
     case 'loan':
-      return <HandCoins className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
+      return <FileText className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
     case 'savings-withdrawal':
-      return <BanknoteArrowDown className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="w-8 h-8 text-white"
+          aria-hidden="true"
+        >
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <line x1="19.5" x2="19.5" y1="7" y2="14" />
+          <polyline points="17 11.5 19.5 14 22 11.5" />
+        </svg>
+      );
     case 'kyc':
       return <IdCard className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
     case 'mobile-banking':
       return <Smartphone className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
     case 'internet-banking':
-      return <InternetBankingLaptopIcon className="w-8 h-8 text-white" />;
+      return <Globe className="w-8 h-8 text-white stroke-[2.1]" aria-hidden="true" />;
   }
 };
 

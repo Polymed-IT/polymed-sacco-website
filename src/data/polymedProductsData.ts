@@ -268,116 +268,233 @@ const EMERGENCY_LOAN: LoanProductItem = {
   number: '01',
   title: 'Emergency Loan',
   description:
-    'Fast-track short-term credit designed to assist members with urgent personal or family needs.',
+    'For emergencies, at 4.5% reducing balance interest and a 4.5% administration fee.',
   illustration: 'emergency',
   isPopular: true,
   bars: [
-    { label: 'Repayment period:', value: 'Up to 12 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 1,000,000' },
-  ],
-};
-
-const SOMEMORE_LOAN: LoanProductItem = {
-  id: 'somemore-loan',
-  number: '02',
-  title: 'Somemore Loan',
-  description:
-    'A top-up loan facility allowing eligible members to access additional funds for pressing financial commitments.',
-  illustration: 'somemore',
-  bars: [
-    { label: 'Repayment period:', value: 'Up to 24 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 3,000,000' },
+    { label: 'Repayment period:', value: 'Up to 10 months' },
+    { label: 'Maximum loan:', value: '80% of shares,\nup to MWK 1,000,000' },
   ],
 };
 
 const NDIPHUSHE_LOAN: LoanProductItem = {
   id: 'ndiphushe-loan',
-  number: '03',
+  number: '02',
   title: 'Ndiphushe Loan',
   description:
-    'Quick-access micro credit designed to help members meet immediate financial needs.',
+    'Quick-access funds, processed and paid on the same day, at 4.5% reducing balance interest.',
   illustration: 'ndiphushe',
   bars: [
-    { label: 'Repayment period:', value: 'Up to 6 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 500,000' },
+    { label: 'Repayment period:', value: 'Up to 4 months' },
+    {
+      label: 'Maximum loan:',
+      value: 'Up to K500,000,\nlimited to 3 times shares.',
+    },
   ],
 };
 
-const FARM_INPUTS_LOAN: LoanProductItem = {
-  id: 'farm-inputs-loan',
-  number: '09',
-  title: 'Farm Inputs & Fertilizer Loan',
+const SOMEMORE_LOAN: LoanProductItem = {
+  id: 'somemore-loan',
+  number: '03',
+  title: 'Somemore Loan',
   description:
-    'Seasonal agricultural financing to help members purchase seeds, fertilizer and other essential farming inputs.',
-  illustration: 'farm-inputs',
+    'Top-up credit for eligible members with existing loans, based on available payroll capacity.',
+  illustration: 'somemore',
   bars: [
-    { label: 'Repayment period:', value: 'Up to 12 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 2,500,000' },
-  ],
-};
-
-const INVESTMENT_LOAN: LoanProductItem = {
-  id: 'investment-loan',
-  number: '04',
-  title: 'Investment Loan',
-  description:
-    'Financing for acquiring productive assets, land and other investments that support long-term financial growth.',
-  illustration: 'investment',
-  bars: [
-    { label: 'Repayment period:', value: 'Up to 48 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 15,000,000' },
-  ],
-};
-
-const BUSINESS_LOAN: LoanProductItem = {
-  id: 'business-loan',
-  number: '06',
-  title: 'Business Loan',
-  description:
-    'Commercial financing designed to support business operations, working capital and enterprise expansion.',
-  illustration: 'business',
-  bars: [
-    { label: 'Repayment period:', value: 'Up to 36 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 10,000,000' },
-  ],
-};
-
-const SPECIAL_ENTERPRISE_LOAN: LoanProductItem = {
-  id: 'special-enterprise-loan',
-  number: '07',
-  title: 'Special Enterprise Loan',
-  description:
-    'Tailored financing for private practices, equipment purchases and specialised enterprise development.',
-  illustration: 'special-enterprise',
-  bars: [
-    { label: 'Repayment period:', value: 'Up to 48 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 20,000,000' },
+    { label: 'Repayment period:', value: '1–2 months' },
+    {
+      label: 'Maximum loan:',
+      value: 'Equal to shares below K200,000,\notherwise up to K200,000.',
+    },
   ],
 };
 
 const MATERIAL_LOAN: LoanProductItem = {
   id: 'material-loan',
-  number: '08',
+  number: '04',
   title: 'Material Loan',
   description:
-    'Financing for building and construction materials, including cement, timber and roofing supplies.',
+    'Goods such as phones and mattresses, or cash equivalent, at 4.5% reducing balance.',
   illustration: 'material',
   bars: [
+    { label: 'Repayment period:', value: 'Up to 10 months' },
+    { label: 'Maximum loan:', value: 'Total loans limited\nto 3 times shares' },
+  ],
+  expandedBars: [
+    { label: 'Interest rate:', value: '4.5% reducing balance' },
+    { label: 'Administration fee:', value: '4.5%' },
+  ],
+};
+
+const FERTILIZER_LOAN: LoanProductItem = {
+  id: 'fertilizer-loan',
+  number: '05',
+  title: 'Fertilizer Loan',
+  description:
+    'Cash equivalent of fertilizer market price; 20% interest on amount applied.',
+  illustration: 'farm-inputs',
+  bars: [
+    { label: 'Repayment period:', value: 'Up to 6 months' },
+    { label: 'Maximum loan:', value: 'Based on the market price\nof fertilizer.' },
+  ],
+  expandedBars: [
+    { label: 'Interest rate:', value: '20% of the amount applied for' },
+    { label: 'Administration fee:', value: 'None' },
+  ],
+};
+
+const PROMOTIONAL_LOANS: LoanProductItem = {
+  id: 'promotional-loans',
+  number: '06',
+  title: 'Promotional Loans',
+  description:
+    'Special loan offers available following management and Board approval.',
+  illustration: 'somemore',
+  bars: [
+    { label: 'Repayment period:', value: 'Depends on the promotion.' },
+    { label: 'Maximum loan:', value: 'K100,000 to K3,000,000' },
+  ],
+  expandedBars: [
+    { label: 'Interest rate:', value: '4%' },
+    {
+      label: 'Shares transfer:',
+      value: '10% of the applied amount is transferred to the shares account.',
+    },
+    {
+      label: 'Minimum monthly contributions:',
+      value:
+        'K10,000 for loans up to K500,000.\nK15,000 for K500,001 to K1,000,000.\nK20,000 for K1,000,001 to K3,000,000.',
+    },
+    {
+      label: 'Special terms:',
+      value: 'Special terms may apply to selected institutions.',
+    },
+  ],
+};
+
+const INVESTMENT_LOAN: LoanProductItem = {
+  id: 'investment-loan',
+  number: '07',
+  title: 'Investment Loan',
+  description:
+    'Personal welfare financing at 4.5% reducing balance interest.',
+  illustration: 'investment',
+  bars: [
+    { label: 'Repayment period:', value: 'Up to 30 months' },
+    { label: 'Maximum loan:', value: 'Depends on employer\ncategory (A–E).' },
+  ],
+  expandedBars: [
+    {
+      label: 'Employer category limits:',
+      value:
+        'A: According to repayment capacity.\nB: 2.5 times shares.\nC: 2 times shares.\nD: 1.5 times shares.\nE: 1 time shares.',
+    },
+    { label: 'Administration fee:', value: '4.5%' },
+  ],
+};
+
+const SPECIAL_ENTERPRISE_LOAN: LoanProductItem = {
+  id: 'special-enterprise-loan',
+  number: '08',
+  title: 'Special Enterprise Loan',
+  description:
+    'Financing for property, business start-ups and motor vehicles at 4.5% interest.',
+  illustration: 'special-enterprise',
+  bars: [
     { label: 'Repayment period:', value: 'Up to 36 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 8,000,000' },
+    { label: 'Maximum loan:', value: 'Up to 3 times shares' },
+  ],
+  expandedBars: [
+    {
+      label: 'Additional conditions:',
+      value:
+        'At least K1,000,000 in shares held for 3 months or more.\nAnother loan is allowed only after 25% of the existing loan is repaid.',
+    },
+    { label: 'Administration fee:', value: '4.5%' },
   ],
 };
 
 const MAZIKO_LOAN: LoanProductItem = {
   id: 'maziko-loan',
-  number: '05',
+  number: '09',
   title: 'Maziko Loan',
   description:
-    'Long-term financing designed to support home ownership, property development and major personal projects.',
+    'Financing provided at once, at 4.5% reducing balance interest.',
   illustration: 'maziko',
   bars: [
-    { label: 'Repayment period:', value: 'Up to 60 months' },
-    { label: 'Maximum loan:', value: 'Up to MWK 25,000,000' },
+    { label: 'Repayment period:', value: 'Up to 48 months' },
+    { label: 'Maximum loan:', value: 'Up to 2.5 times shares' },
+  ],
+  expandedBars: [{ label: 'Administration fee:', value: '4.5%' }],
+};
+
+const FARM_INPUTS_LOAN: LoanProductItem = {
+  id: 'farm-inputs-loan',
+  number: '10',
+  title: 'Farm Inputs Loan',
+  description:
+    'Financing for fertilizer, pesticides and seeds at 4.5% reducing balance interest.',
+  illustration: 'farm-inputs',
+  bars: [
+    { label: 'Repayment period:', value: 'Up to 6 months' },
+    {
+      label: 'Maximum loan:',
+      value: 'Existing members: K1,000,000;\nnew members: K500,000.',
+    },
+  ],
+  expandedBars: [
+    {
+      label: 'Additional condition:',
+      value:
+        'For new members in employer categories B, C and D, 10% of the applied amount is transferred to the shares account.',
+    },
+    { label: 'Administration fee:', value: '4.5%' },
+  ],
+};
+
+const BUSINESS_LOAN: LoanProductItem = {
+  id: 'business-loan',
+  number: '11',
+  title: 'Business Loan',
+  description: 'Financing for registered businesses at 5% interest.',
+  illustration: 'business',
+  bars: [
+    { label: 'Repayment period:', value: 'Up to 24 months' },
+    { label: 'Maximum loan:', value: 'Up to 3 times shares' },
+  ],
+  expandedBars: [
+    {
+      label: 'Additional conditions:',
+      value:
+        'Registered business only, with a business account and at least K1,000,000 in shares held for 3 months or more.',
+    },
+    { label: 'Administration fee:', value: '4.5%' },
+  ],
+};
+
+const GROUP_LOAN: LoanProductItem = {
+  id: 'group-loan',
+  number: '12',
+  title: 'Group Loan',
+  description:
+    'Financing for groups of up to 10 members at 5% reducing balance interest.',
+  illustration: 'business',
+  bars: [
+    {
+      label: 'Repayment period:',
+      value: 'New groups: 6 months;\nrepeat groups: 10 months.',
+    },
+    {
+      label: 'Maximum loan:',
+      value: 'New groups: K3,000,000;\nrepeat groups: K6,000,000.',
+    },
+  ],
+  expandedBars: [
+    {
+      label: 'Per-member limits:',
+      value: 'K300,000 for new groups and K600,000 for repeat groups.',
+    },
+    { label: 'Administration fee:', value: '4.5%' },
   ],
 };
 
@@ -387,37 +504,47 @@ export const LOAN_CATEGORY_SECTIONS: LoanCategorySection[] = [
     tabLabel: 'Short-Term Loans',
     title: 'Short-Term Loans',
     subtitle:
-      'Flexible short-term financing designed to help members meet urgent personal, family and immediate financial needs with Polymed SACCO.',
-    loans: [EMERGENCY_LOAN, SOMEMORE_LOAN, NDIPHUSHE_LOAN],
+      'Flexible short-term financing for urgent personal needs, essential goods, seasonal fertilizer purchases and approved promotional offers with Polymed SACCO.',
+    loans: [
+      EMERGENCY_LOAN,
+      NDIPHUSHE_LOAN,
+      SOMEMORE_LOAN,
+      MATERIAL_LOAN,
+      FERTILIZER_LOAN,
+      PROMOTIONAL_LOANS,
+    ],
   },
   {
     id: 'long-term-loans',
     tabLabel: 'Long-Term Loans',
     title: 'Long-Term Loans',
     subtitle:
-      'Extended financing designed to support long-term investments, home ownership, property development and major personal projects.',
-    loans: [INVESTMENT_LOAN, MAZIKO_LOAN],
+      'Extended financing designed to support long-term investments, special enterprise development, home ownership and major personal projects.',
+    loans: [INVESTMENT_LOAN, SPECIAL_ENTERPRISE_LOAN, MAZIKO_LOAN],
   },
   {
     id: 'business-agricultural-loans',
     tabLabel: 'Business & Agricultural Loans',
     title: 'Business & Agricultural Loans',
     subtitle:
-      'Affordable financing solutions for business operations, enterprise growth, construction materials and seasonal farming inputs.',
-    loans: [BUSINESS_LOAN, SPECIAL_ENTERPRISE_LOAN, MATERIAL_LOAN, FARM_INPUTS_LOAN],
+      'Affordable financing solutions for farm inputs, business operations, enterprise expansion and registered member groups.',
+    loans: [FARM_INPUTS_LOAN, BUSINESS_LOAN, GROUP_LOAN],
   },
 ];
 
 export const LOAN_PRODUCTS_DATA: LoanProductItem[] = [
   EMERGENCY_LOAN,
-  SOMEMORE_LOAN,
   NDIPHUSHE_LOAN,
-  INVESTMENT_LOAN,
-  MAZIKO_LOAN,
-  BUSINESS_LOAN,
-  SPECIAL_ENTERPRISE_LOAN,
+  SOMEMORE_LOAN,
   MATERIAL_LOAN,
+  FERTILIZER_LOAN,
+  PROMOTIONAL_LOANS,
+  INVESTMENT_LOAN,
+  SPECIAL_ENTERPRISE_LOAN,
+  MAZIKO_LOAN,
   FARM_INPUTS_LOAN,
+  BUSINESS_LOAN,
+  GROUP_LOAN,
 ];
 
 export const LOAN_DOCUMENTED_FEES_SUMMARY = {
