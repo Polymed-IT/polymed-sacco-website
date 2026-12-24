@@ -18,7 +18,7 @@ jobs:
           node-version: 20
       - run: npm install --legacy-peer-deps
       - run: npm run build
-      - name: Create cPanel deployment config
+      - name: Create cPanel deployment config and valid sitemap.xml
         run: |
           cat << 'EOF' > dist/.cpanel.yml
           ---
@@ -26,6 +26,21 @@ jobs:
             tasks:
               - export DEPLOYPATH=/home/polymed1/public_html/
               - /bin/cp -R * $DEPLOYPATH
+          EOF
+
+          NS="http://sitemaps.org"
+          BASE="https://polymedsacco.com"
+          cat << EOF > dist/sitemap.xml
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="${NS}">
+            <url><loc>${BASE}/</loc><priority>1.0</priority></url>
+            <url><loc>${BASE}/about</loc><priority>0.9</priority></url>
+            <url><loc>${BASE}/forms</loc><priority>0.9</priority></url>
+            <url><loc>${BASE}/loan-calculator</loc><priority>0.8</priority></url>
+            <url><loc>${BASE}/careers</loc><priority>0.7</priority></url>
+            <url><loc>${BASE}/news</loc><priority>0.7</priority></url>
+            <url><loc>${BASE}/contact</loc><priority>0.9</priority></url>
+          </urlset>
           EOF
       - name: Publish built dist folder to cpanel-live branch
         uses: peaceiris/actions-gh-pages@v4
