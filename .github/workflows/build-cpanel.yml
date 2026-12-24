@@ -18,6 +18,15 @@ jobs:
           node-version: 20
       - run: npm install --legacy-peer-deps
       - run: npm run build
+      - name: Create cPanel deployment config
+        run: |
+          cat << 'EOF' > dist/.cpanel.yml
+          ---
+          deployment:
+            tasks:
+              - export DEPLOYPATH=/home/polymed1/public_html/
+              - /bin/cp -R * $DEPLOYPATH
+          EOF
       - name: Publish built dist folder to cpanel-live branch
         uses: peaceiris/actions-gh-pages@v4
         with:
