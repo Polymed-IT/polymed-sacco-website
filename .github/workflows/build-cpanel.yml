@@ -1,11 +1,14 @@
-name: Auto Deploy to cPanel
+name: Build for cPanel Pull
 on:
   workflow_dispatch:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: write
+
 jobs:
-  build-and-deploy:
+  build-and-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -15,18 +18,9 @@ jobs:
           node-version: 20
       - run: npm install --legacy-peer-deps
       - run: npm run build
-      - name: Sync files to cPanel
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Publish built dist folder to cpanel-live branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftp
-          local-dir: ./dist/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            _old_site_backup/**
-            .well-known/**
-            cgi-bin/**
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: cpanel-live
